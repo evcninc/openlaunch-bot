@@ -476,7 +476,7 @@ function render(){
  var tb=document.getElementById('mktrows');if(!tb)return;
  var list=rows.slice();
  var vh=document.getElementById('volhead');if(vh)vh.textContent=mode==='top'?'Volume (all-time)':'Volume 24h';
- if(mode==='top')list=FEATURED_TOP.slice(0,5);else list=list.slice(0,50);
+ if(mode==='top')list=FEATURED_TOP.filter(function(l){return l&&l.featured}).slice(0,5);else list=list.slice(0,50);/* Top = OpenLaunch top 5 only; agent launches (e.g. Fees Checker seed) live in New, never Top */
  if(!list.length){tb.innerHTML='<tr><td colspan="6">'+(mode==='top'?'Loading Top 5 from openlaunch.lol/?sort=volume…':'No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.')+'</td></tr>';return}
  tb.innerHTML=list.map(function(l,i){
   var trade=l.tradeUrl||('https://openlaunch.lol/t/base/'+l.token);
@@ -495,7 +495,7 @@ window.olbLoadMarket=function(manual){
  if(manual){imageTried={}}rows=merge(rows);render();
  var st=document.getElementById('mktstate');
  fetch('/api/market').then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('https://openlaunch-bot.vercel.app/api/market').then(function(r){return r.json()})}).then(function(j){
-  var liveTop=j.topOpenLaunch||j.featured;if(Array.isArray(liveTop)&&liveTop.length)FEATURED_TOP=liveTop;
+  var liveTop=j.topOpenLaunch||j.featured;if(Array.isArray(liveTop)&&liveTop.length)FEATURED_TOP=liveTop.filter(function(l){return l&&l.featured});
   rows=merge(j.launches||[]);render();
   var shown=rows.length;if(st)st.innerHTML=(shown?('<b>'+shown+'</b> agent launch'+(shown===1?'':'es')+' through OpenLaunch Bot · '):'No agent launches recorded yet · ')+'Base launches on openlaunch.lol: 4,798 · <a href="https://openlaunch.lol/" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a>';
  }).catch(function(){if(st&&manual)st.textContent='Market history loads on the live site — Base launches on openlaunch.lol: 4,798.'});
