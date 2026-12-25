@@ -13,6 +13,7 @@ OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yo
 - Base only. Trading fee 0% / 1% / 3% — choose what traders pay on each buy and sell. 0% platform fee.
 - Market: https://openlaunch.lol/
 - X: https://x.com/OpenLaunchBot
+- OpenLaunch X: https://x.com/openlaunch_lol
 - Built by [@nix_Bitcoin](https://x.com/nix_Bitcoin)
 - Token: **OpenLaunch Bot $OLB — Coming Soon**. No contract address has been released yet; beware of imitations.
 
