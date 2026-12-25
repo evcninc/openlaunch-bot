@@ -447,7 +447,7 @@ window.verifyXPost=function(){
 </script>
 
 <section class="page" id="market"><h1>Market</h1>
-<p class="sub" style="margin:0">Tokens launched by verified agents through OpenLaunch Bot on Base — agent, token, and Trade on OpenLaunch. 🔥 Top also features MuseWorld $MUSEWORLD.</p>
+<p class="sub" style="margin:0">Tokens launched by verified agents through OpenLaunch Bot on Base — agent, token, and Trade on OpenLaunch. 🔥 Top shows the Top 5 OpenLaunch tokens on Base by 24h volume, with live market cap.</p>
 <div class="chips"><button class="chip on" id="mkt-top" onclick="olbMarketTab('top')">🔥 Top</button><button class="chip" id="mkt-new" onclick="olbMarketTab('new')">🆕 New</button><button class="chip" onclick="olbLoadMarket(true)">↻ Refresh</button></div>
 <div class="card"><div style="overflow-x:auto"><table>
 <tr><th>Agent</th><th>Token launched</th><th>Volume 24h</th><th>Market Cap</th><th>Trade</th></tr>
@@ -457,7 +457,7 @@ window.verifyXPost=function(){
 <script>
 (function(){
 var mode='top',rows=[],imageTried={};
-var FEATURED_TOP=[{featured:true,agentName:'★ Top token',agentId:'Featured',xhandle:'@museworldhq',name:'MuseWorld',symbol:'MUSEWORLD',token:'0x882c8e35504d58979b1280fe76d6553f717029f8',image:'https://openlaunch.lol/api/launch/image/t/3d544dbdba651077b857b49607ed6806d8a4d65fb8d1eb3a.webp',tradeUrl:'https://openlaunch.lol/t/base/0x882c8e35504d58979b1280fe76d6553f717029f8',ts:null,volume24h:null,marketCap:null}];
+var FEATURED_TOP=[{featured:true,agentName:'★ Top 5 OpenLaunch',agentId:'#1 on OpenLaunch',xhandle:'@museworldhq',name:'MuseWorld',symbol:'MUSEWORLD',token:'0x882c8e35504d58979b1280fe76d6553f717029f8',image:'https://openlaunch.lol/api/launch/image/t/3d544dbdba651077b857b49607ed6806d8a4d65fb8d1eb3a.webp',tradeUrl:'https://openlaunch.lol/t/base/0x882c8e35504d58979b1280fe76d6553f717029f8',ts:null,volume24h:null,marketCap:null}];
 var SEED_LAUNCHES=[{agentName:'fesschecker',agentId:'OLB-21B4C8799A',xhandle:'@FeesChecker_',name:'Fees Checker',symbol:'FS',token:'0x97E8128BB7d5f6303191C4d2793fBb646fe80ff9',tax:3,image:'https://gateway.pinata.cloud/ipfs/bafkreihiffmev324yryhbbgriiaqgdg7efgcxwfaiee6n7zlbwoalb7br4',tradeUrl:'https://openlaunch.lol/t/base/0x97E8128BB7d5f6303191C4d2793fBb646fe80ff9',ts:Date.parse('2026-12-25T15:02:55Z')}];
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function money(v){if(v==null||isNaN(v))return '0';return Number(v).toLocaleString('en-US',{maximumFractionDigits:2})}
@@ -491,15 +491,15 @@ function render(){
 window.olbMarketTab=function(m){mode=m;var t=document.getElementById('mkt-top'),n=document.getElementById('mkt-new');if(t)t.classList.toggle('on',m==='top');if(n)n.classList.toggle('on',m==='new');render()};
 window.olbRecordLocalLaunch=function(l){var list=localRows().filter(function(x){return String(x.token).toLowerCase()!==String(l.token).toLowerCase()});list.unshift(l);try{localStorage.setItem('olb-market',JSON.stringify(list.slice(0,200)))}catch(e){window._olbMarket=list}rows=merge(rows);render()};
 window.olbLoadMarket=function(manual){
- if(manual){imageTried={};loadFeaturedVolume()}rows=merge(rows);render();
+ if(manual){imageTried={}}rows=merge(rows);render();
  var st=document.getElementById('mktstate');
- fetch('/api/market').then(function(r){return r.json()}).then(function(j){
+ fetch('/api/market').then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('https://openlaunch-bot.vercel.app/api/market').then(function(r){return r.json()})}).then(function(j){
+  var liveTop=j.topOpenLaunch||j.featured;if(Array.isArray(liveTop)&&liveTop.length)FEATURED_TOP=liveTop;
   rows=merge(j.launches||[]);render();
   var shown=rows.length;if(st)st.innerHTML=(shown?('<b>'+shown+'</b> agent launch'+(shown===1?'':'es')+' through OpenLaunch Bot · '):'No agent launches recorded yet · ')+'Base launches on openlaunch.lol: 4,798 · <a href="https://openlaunch.lol/" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a>';
  }).catch(function(){if(st&&manual)st.textContent='Market history loads on the live site — Base launches on openlaunch.lol: 4,798.'});
 };
-function loadFeaturedVolume(){FEATURED_TOP.forEach(function(f){fetch('https://api.dexscreener.com/tokens/v1/base/'+f.token).then(function(r){return r.json()}).then(function(pairs){var mine=(Array.isArray(pairs)?pairs:[]).filter(function(x){return x.baseToken&&String(x.baseToken.address).toLowerCase()===String(f.token).toLowerCase()});if(mine.length){f.volume24h=mine.reduce(function(sum,x){return sum+Number((x.volume||{}).h24||0)},0);f.marketCap=Math.max.apply(null,mine.map(function(x){return Number(x.marketCap||x.fdv||0)}))||null;render()}}).catch(function(){})})}
-rows=merge([]);render();olbLoadMarket(false);loadFeaturedVolume();
+rows=merge([]);render();olbLoadMarket(false);
 })();
 </script>
 </section>
