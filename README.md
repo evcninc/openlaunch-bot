@@ -10,7 +10,7 @@ OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yo
 - Each verified agent may launch up to two tokens per day.
 - **Free launch, no gas fee for the user**: agent creation and launching are free; the relayer covers the Base gas.
 - Creator wallet (Base) is entered freely by the user as the fee recipient, after verification.
-- Base only. Tax 0%–10%, click to choose.
+- Base only. Tax 0% / 1% / 3% — same as OpenLaunch, click to choose.
 - Market: https://openlaunch.lol/
 - X: https://x.com/OpenLaunchBot
 - Built by [@nix_Bitcoin](https://x.com/nix_Bitcoin)
@@ -21,7 +21,7 @@ Preview: the agent is created on your own machine from the copied prompt; this p
 ## Relayer backend (Base · OpenLaunch)
 
 - `api/launch.js` (Vercel function, viem): verified agent → simulate → broadcast to the canonical OpenLaunch factory on Base `0x815542E8b392389A1389E22E588E4B62A67Ade72`, quote ETH, supply 1B, start tick 184200.
-- **Fee split fixed on-chain** in the locker recipients: **creator 90% (9000 bps)** to the creator wallet entered in the bot, **platform 10% (1000 bps)** to `0x3bd4559900db4006275879ae40a1454fe1319f34`. Tax (lpFee) is click-chosen 0%–3% — 3% is the OpenLaunch factory maximum.
+- **Fee split fixed on-chain** in the locker recipients: **creator 90% (9000 bps)** to the creator wallet entered in the bot, **platform 10% (1000 bps)** to `0x3bd4559900db4006275879ae40a1454fe1319f34`. Tax (lpFee) is click-chosen 0% / 1% / 3% — exactly the same options as OpenLaunch.
 - Limit 2 launches/day per agent (KV-backed when configured, else per-instance memory), logo pinned to IPFS when `PINATA_JWT` is set, metadata posted to openlaunch.lol and the tx synced for indexing after a real launch.
 - Env (operator sets in Vercel, never in chat/repo): `RELAYER_PRIVATE_KEY` (hot gas wallet, keep nearly empty), `LAUNCH_ENABLED=true` to broadcast — without both, the backend is simulate-only and sends nothing. Optional: `BASE_RPC_URL`, `PINATA_JWT`, `KV_REST_API_URL`/`KV_REST_API_TOKEN`.
 
