@@ -9,7 +9,7 @@
 // Launch goes to the canonical OpenLaunch factory on Base. Fee split is
 // fixed on-chain in the locker recipients at launch (EL):
 //   creator wallet 90% (9000 bps) · OpenLaunch Bot platform 10% (1000 bps)
-// of the trading fee the user picks (OpenLaunch lpFee max 3%).
+// of the trading fee the user picks (OpenLaunch options: 0% / 1% / 3%).
 import { createPublicClient, createWalletClient, fallback, http, isAddress, parseEventLogs, keccak256, toHex } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -129,8 +129,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ message: 'Verify your agent with an X post first. Nothing was sent.' });
   if (!name || name.length > 40) return res.status(400).json({ message: 'Token name must be 1–40 characters.' });
   if (!/^[A-Z0-9]{2,10}$/.test(symbol)) return res.status(400).json({ message: 'Ticker must be 2–10 letters/digits.' });
-  if (!Number.isInteger(tax) || tax < 0 || tax > 3)
-    return res.status(400).json({ message: 'Tax must be 0%, 1%, 2% or 3% (OpenLaunch maximum is 3%).' });
+  if (![0, 1, 3].includes(tax))
+    return res.status(400).json({ message: 'Tax must be 0%, 1% or 3% — the same options as OpenLaunch.' });
   if (!isAddress(creator)) return res.status(400).json({ message: 'Enter a valid creator wallet (0x…).' });
   const logo = parseLogo(b.imageBase64);
   if (logo?.error) return res.status(400).json({ message: logo.error });
