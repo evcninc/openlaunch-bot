@@ -28,6 +28,6 @@ Preview: the agent is created on your own machine from the copied prompt; this p
 
 ## Market
 
-- Market tab lists every token launched through OpenLaunch Bot: **agent name** (+ Agent ID / X handle), **token launched** (name, $ticker, CA, tax, time), real 24h volume when an indexer reports it (otherwise "—"), and a **Trade on OpenLaunch** link per token (`openlaunch.lol/t/base/<token>`).
+- Market tab lists every token launched through OpenLaunch Bot: **agent name** (+ Agent ID / X handle), **token launched** (logo, name, $ticker, CA, fee, time; initials fallback when a token has no logo), real 24h volume when an indexer reports it (otherwise "—"), and a **Trade on OpenLaunch** link per token (`openlaunch.lol/t/base/<token>`).
 - Tabs: **Top** (ranked by 24h volume) and **New** (newest first), plus Refresh.
-- History is recorded server-side on each successful launch (`api/_market.js`, KV list `olb:launches` when KV is configured, else per-instance memory) and read via `GET /api/market`; the browser also keeps a local copy so a just-launched token shows immediately. Empty state is honest until the first agent launch.
+- History is recorded server-side on each successful launch (`api/_market.js`, KV list `olb:launches` when KV is configured, else per-instance memory) and read via `GET /api/market`; the browser also keeps a local copy (including the pinned logo URL) so a just-launched token shows immediately, and older local rows backfill their logo from the token's public OpenLaunch page via `GET /api/market?imageFor=<token>`. Empty state is honest until the first agent launch.
