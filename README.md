@@ -20,3 +20,9 @@ Preview: the agent is created on your own machine from the copied prompt; this p
 - **Fee split fixed on-chain** in the locker recipients: **creator 90% (9000 bps)** to the creator wallet entered in the bot, **platform 10% (1000 bps)** to `0x3bd4559900db4006275879ae40a1454fe1319f34`. Tax (lpFee) is click-chosen 0%–3% — 3% is the OpenLaunch factory maximum.
 - Limit 2 launches/day per agent (KV-backed when configured, else per-instance memory), logo pinned to IPFS when `PINATA_JWT` is set, metadata posted to openlaunch.lol and the tx synced for indexing after a real launch.
 - Env (operator sets in Vercel, never in chat/repo): `RELAYER_PRIVATE_KEY` (hot gas wallet, keep nearly empty), `LAUNCH_ENABLED=true` to broadcast — without both, the backend is simulate-only and sends nothing. Optional: `BASE_RPC_URL`, `PINATA_JWT`, `KV_REST_API_URL`/`KV_REST_API_TOKEN`.
+
+## Market
+
+- Market tab lists every token launched through OpenLaunch Bot: **agent name** (+ Agent ID / X handle), **token launched** (name, $ticker, CA, tax, time), real 24h volume when an indexer reports it (otherwise "—"), and a **Trade on OpenLaunch** link per token (`openlaunch.lol/t/base/<token>`).
+- Tabs: **Top** (ranked by 24h volume) and **New** (newest first), plus Refresh.
+- History is recorded server-side on each successful launch (`api/_market.js`, KV list `olb:launches` when KV is configured, else per-instance memory) and read via `GET /api/market`; the browser also keeps a local copy so a just-launched token shows immediately. Empty state is honest until the first agent launch.
