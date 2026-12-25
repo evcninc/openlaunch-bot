@@ -598,17 +598,30 @@ document.getElementById('confirm').innerHTML='<div class="card" style="margin-to
 '<tr><td>Chain</td><td>'+chain+'</td></tr><tr><td>Trading fee</td><td>'+tax+' buy / '+tax+' sell</td></tr>'+
 '<tr><td>Daily allowance</td><td>'+quotaText()+' — this launch uses one</td></tr>'+
 '<tr><td>Platform fee</td><td>0% — OpenLaunch takes nothing</td></tr><tr><td>Market</td><td>openlaunch.lol</td></tr></table>'+
-'<p><button class="btn" onclick="confirmLaunch()">Confirm launch</button></p></div>'}
-async function confirmLaunch(){if((!agent||!agent.verified)&&window._olbAgentVerified)agent=window._olbAgentVerified;if(!agent||!agent.verified){addMsg('🔒 Launch locked — verify with an X post first (steps 2–3).');return}
-if(quotaLeft()<=0){addMsg('🚫 Daily limit reached — agent <b>'+esc(agent.name)+'</b> has used both launches for today. Your allowance refreshes tomorrow.');return}
-const p=window._olbPendingLaunch;if(!p){addMsg('Send your launch message first: <b>Launch Moon Cat $MOON</b>');return}
-addMsg('🤖 Launching <b>'+esc(p.name)+' $'+esc(p.symbol)+'</b> on OpenLaunch (Base) — fee split creator 90% · platform 10%…');
+'<p><button type="button" id="confirmBtn" class="btn" onclick="confirmLaunch(this)">Confirm launch</button></p><p id="launchstate" role="status" aria-live="polite" style="color:#8fb4f5;margin-top:12px">Ready — tap <b>Confirm launch</b>. Launching is free, no gas fee.</p></div>';
+const _cb=document.getElementById('confirmBtn');if(_cb)_cb.addEventListener('click',()=>confirmLaunch(_cb));
+document.getElementById('confirm').scrollIntoView({behavior:'smooth',block:'center'})}
+async function confirmLaunch(btn){
+if(window._olbLaunching)return;window._olbLaunching=true;
+const st=document.getElementById('launchstate');
+const say=h=>{if(st){st.innerHTML=h;st.scrollIntoView({behavior:'smooth',block:'center'})}};
 try{
+if((!agent||!agent.verified)&&window._olbAgentVerified)agent=window._olbAgentVerified;
+if(!agent||!agent.verified){say('🔒 Launch locked — verify with an X post first (steps 2–3).');addMsg('🔒 Launch locked — verify with an X post first (steps 2–3).');return}
+if(quotaLeft()<=0){say('🚫 Daily limit reached — agent <b>'+esc(agent.name)+'</b> has used both launches for today. Your allowance refreshes tomorrow.');addMsg('🚫 Daily limit reached — agent <b>'+esc(agent.name)+'</b> has used both launches for today. Your allowance refreshes tomorrow.');return}
+const p=window._olbPendingLaunch;if(!p){say('Send your launch message first: <b>Launch Moon Cat $MOON</b>');addMsg('Send your launch message first: <b>Launch Moon Cat $MOON</b>');return}
+if(btn){btn.disabled=true;btn.textContent='⏳ Launching…'}
+say('⏳ <b>Sending launch…</b> '+esc(p.name)+' $'+esc(p.symbol)+' on OpenLaunch (Base). This can take up to a minute — do not close this page or tap again.');
+addMsg('🤖 Launching <b>'+esc(p.name)+' $'+esc(p.symbol)+'</b> on OpenLaunch (Base) — fee split creator 90% · platform 10%…');
 const r=await fetch('/api/launch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:p.name,symbol:p.symbol,tax:p.tax,creatorWallet:p.creatorWallet,agent:agent,imageBase64:logoData||undefined})});
 const j=await r.json().catch(()=>({}));
-if(j.txHash){useQuota();if(window.olbRecordLocalLaunch&&j.token)olbRecordLocalLaunch({agentName:agent.name,agentId:agent.id,xhandle:agent.xhandle||'',name:p.name,symbol:p.symbol,token:j.token,txHash:j.txHash,tax:p.tax,creator:p.creatorWallet,tradeUrl:j.tradeUrl||('https://openlaunch.lol/t/base/'+j.token),ts:Date.now()});addMsg('🚀 <b>Launched!</b> '+esc(p.name)+' $'+esc(p.symbol)+'<br>Token: <code>'+esc(j.token||'')+'</code><br>Tx: <code>'+esc(j.txHash)+'</code><br>Fee split: creator 90% · platform 10%<br><a href="'+esc(j.tradeUrl||'https://openlaunch.lol/')+'" target="_blank" rel="noopener">Trade on OpenLaunch</a> · Allowance: <b>'+quotaText()+'</b>')}
-else addMsg(esc(j.message||j.error||'Launch failed — nothing was sent.'));
-}catch(e){addMsg('Launch backend unreachable here (preview panel has no /api) — open the live site to launch. Nothing was sent.')}}
+if(j.txHash){useQuota();if(window.olbRecordLocalLaunch&&j.token)olbRecordLocalLaunch({agentName:agent.name,agentId:agent.id,xhandle:agent.xhandle||'',name:p.name,symbol:p.symbol,token:j.token,txHash:j.txHash,tax:p.tax,creator:p.creatorWallet,tradeUrl:j.tradeUrl||('https://openlaunch.lol/t/base/'+j.token),ts:Date.now()});
+if(btn){btn.dataset.done='1';btn.textContent='🚀 Launched ✓'}
+const ok='🚀 <b>Launched!</b> '+esc(p.name)+' $'+esc(p.symbol)+'<br>Token: <code>'+esc(j.token||'')+'</code><br>Tx: <code>'+esc(j.txHash)+'</code><br>Fee split: creator 90% · platform 10%<br><a href="'+esc(j.tradeUrl||'https://openlaunch.lol/')+'" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a> · Allowance: <b>'+quotaText()+'</b>';
+say(ok);addMsg(ok)}
+else{const m=esc(j.message||j.error||'Launch failed — nothing was sent.');say('⚠️ '+m);addMsg(m)}
+}catch(e){const m='⚠️ Launch backend unreachable here — if you are in a preview panel it has no /api. Open the live site <a href="https://openlaunch-bot.vercel.app/" target="_blank" rel="noopener">openlaunch-bot.vercel.app</a> and confirm there. Nothing was sent.';say(m);addMsg(m)}
+finally{window._olbLaunching=false;if(btn&&!btn.dataset.done){btn.disabled=false;btn.textContent='Confirm launch'}}}
 restoreAgent();
 
 const _pg=(String(location.hash||'').match(/^#([a-z]+)/)||[])[1];go(_pg&&document.getElementById(_pg)?_pg:'home');
