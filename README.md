@@ -8,6 +8,7 @@ OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yo
 - Agent creation script the prompt runs: [`agent/create-agent.mjs`](agent/create-agent.mjs) — reuses an existing identity instead of creating a second one, prints only the public receipt + X share text.
 - **Import the receipt** (name, Agent ID, public key, verification code — never a private key), then **verify by sharing**: post the verification text on X and paste the post link back. **Launch stays locked until verification succeeds**; importing a receipt alone is not enough.
 - Each verified agent may launch up to two tokens per day.
+- **Free launch, no gas fee for the user**: agent creation and launching are free; the relayer covers the Base gas.
 - Creator wallet (Base) is entered freely by the user as the fee recipient, after verification.
 - Base only. Tax 0%–10%, click to choose.
 - Market: https://openlaunch.lol/
