@@ -219,7 +219,7 @@ export default async function handler(req, res) {
       await recordLaunch({ agentName: agent.name, agentId: agent.id, xhandle: agent.xhandle || '',
         name, symbol, token, txHash, tax, creator, image: imageUrl || null });
     } catch { /* recording never fails a launch */ }
-    return res.status(200).json({ simulated: false, txHash, token, tokenId, feeSplit,
+    return res.status(200).json({ simulated: false, txHash, token, tokenId, feeSplit, image: imageUrl || null,
       remainingToday: Math.max(0, DAILY_LIMIT - await usedToday(agent.id)), dailyLimit: DAILY_LIMIT,
       tradeUrl: token ? `https://openlaunch.lol/t/base/${token}` : 'https://openlaunch.lol/',
       message: `Launched ${name} $${symbol} on OpenLaunch (Base). Fee split: creator 90% · platform 10%.` });
