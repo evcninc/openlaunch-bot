@@ -10,7 +10,7 @@ OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yo
 - Each verified agent may launch up to two tokens per day.
 - **Free launch, no gas fee for the user**: agent creation and launching are free; the relayer covers the Base gas.
 - Creator wallet (Base) is entered freely by the user as the fee recipient, after verification.
-- Base only. Tax 0% / 1% / 3% — click to choose.
+- Base only. Trading fee 0% / 1% / 3% — choose what traders pay on each buy and sell. 0% platform fee.
 - Market: https://openlaunch.lol/
 - X: https://x.com/OpenLaunchBot
 - Built by [@nix_Bitcoin](https://x.com/nix_Bitcoin)
