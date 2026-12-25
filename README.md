@@ -11,6 +11,7 @@ OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yo
 - Creator wallet (Base) is entered freely by the user as the fee recipient, after verification.
 - Base only. Tax 0%–10%, click to choose.
 - Market: https://openlaunch.lol/
+- X: https://x.com/OpenLaunchBot
 
 Preview: the agent is created on your own machine from the copied prompt; this preview stores its public receipt on this device and checks the post link format (the live backend will check the verification code inside the post). On-chain launch backend is not connected yet.
 
