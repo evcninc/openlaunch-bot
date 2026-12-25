@@ -447,17 +447,17 @@ window.verifyXPost=function(){
 </script>
 
 <section class="page" id="market"><h1>Market</h1>
-<p class="sub" style="margin:0">Tokens launched by verified agents through OpenLaunch Bot on Base — agent, token, and Trade on OpenLaunch. 🔥 Top shows the Top 5 OpenLaunch tokens on Base by 24h volume, with live market cap.</p>
+<p class="sub" style="margin:0">Tokens launched by verified agents through OpenLaunch Bot on Base — agent, token, and Trade on OpenLaunch. 🔥 Top shows the Top 5 OpenLaunch tokens exactly as <a href="https://openlaunch.lol/?sort=volume" target="_blank" rel="noopener">openlaunch.lol/?sort=volume</a> — all chains, all-time volume, live market cap and holders.</p>
 <div class="chips"><button class="chip on" id="mkt-top" onclick="olbMarketTab('top')">🔥 Top</button><button class="chip" id="mkt-new" onclick="olbMarketTab('new')">🆕 New</button><button class="chip" onclick="olbLoadMarket(true)">↻ Refresh</button></div>
 <div class="card"><div style="overflow-x:auto"><table>
-<tr><th>Agent</th><th>Token launched</th><th>Volume 24h</th><th>Market Cap</th><th>Trade</th></tr>
-<tbody id="mktrows"><tr><td colspan="5">No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.</td></tr></tbody>
+<tr><th>Agent</th><th>Token launched</th><th id="volhead">Volume (all-time)</th><th>Market Cap</th><th>Holders</th><th>Trade</th></tr>
+<tbody id="mktrows"><tr><td colspan="6">No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.</td></tr></tbody>
 </table></div>
 <p id="mktstate" style="color:#8fb4f5">Base launches on openlaunch.lol: 4,798 · <a href="https://openlaunch.lol/" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a></p></div>
 <script>
 (function(){
 var mode='top',rows=[],imageTried={};
-var FEATURED_TOP=[{featured:true,agentName:'★ Top 5 OpenLaunch',agentId:'#1 on OpenLaunch',xhandle:'@museworldhq',name:'MuseWorld',symbol:'MUSEWORLD',token:'0x882c8e35504d58979b1280fe76d6553f717029f8',image:'https://openlaunch.lol/api/launch/image/t/3d544dbdba651077b857b49607ed6806d8a4d65fb8d1eb3a.webp',tradeUrl:'https://openlaunch.lol/t/base/0x882c8e35504d58979b1280fe76d6553f717029f8',ts:null,volume24h:null,marketCap:null}];
+var FEATURED_TOP=[];
 var SEED_LAUNCHES=[{agentName:'fesschecker',agentId:'OLB-21B4C8799A',xhandle:'@FeesChecker_',name:'Fees Checker',symbol:'FS',token:'0x97E8128BB7d5f6303191C4d2793fBb646fe80ff9',tax:3,image:'https://gateway.pinata.cloud/ipfs/bafkreihiffmev324yryhbbgriiaqgdg7efgcxwfaiee6n7zlbwoalb7br4',tradeUrl:'https://openlaunch.lol/t/base/0x97E8128BB7d5f6303191C4d2793fBb646fe80ff9',ts:Date.parse('2026-12-25T15:02:55Z')}];
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function money(v){if(v==null||isNaN(v))return '0';return Number(v).toLocaleString('en-US',{maximumFractionDigits:2})}
@@ -475,15 +475,16 @@ function backfillImages(){rows.filter(function(l){return !imageUrl(l)&&!imageTri
 function render(){
  var tb=document.getElementById('mktrows');if(!tb)return;
  var list=rows.slice();
- if(mode==='top'){FEATURED_TOP.forEach(function(f){if(!list.some(function(l){return String(l.token).toLowerCase()===String(f.token).toLowerCase()}))list.push(f)});list.sort(function(a,b){return ((b.volume24h==null?-1:b.volume24h)-(a.volume24h==null?-1:a.volume24h))||((b.ts||0)-(a.ts||0))})}
- list=list.slice(0,mode==='top'?10:50);
- if(!list.length){tb.innerHTML='<tr><td colspan="5">No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.</td></tr>';return}
+ var vh=document.getElementById('volhead');if(vh)vh.textContent=mode==='top'?'Volume (all-time)':'Volume 24h';
+ if(mode==='top')list=FEATURED_TOP.slice(0,5);else list=list.slice(0,50);
+ if(!list.length){tb.innerHTML='<tr><td colspan="6">'+(mode==='top'?'Loading Top 5 from openlaunch.lol/?sort=volume…':'No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.')+'</td></tr>';return}
  tb.innerHTML=list.map(function(l,i){
   var trade=l.tradeUrl||('https://openlaunch.lol/t/base/'+l.token);
   return '<tr><td><div class="agent-cell"><span class="agent-avatar" aria-hidden="true">'+(l.featured?'★':'🤖')+'</span><span class="agent-meta"><b>'+esc(l.agentName||'Agent')+'</b>'+(l.agentId?'<br><code>'+esc(l.agentId)+'</code>':'')+(l.xhandle?'<br><span class="agent-x">'+esc(l.xhandle)+'</span>':'')+'</span></div></td>'
-  +'<td><div class="token-cell">'+tokenLogo(l,mode==='top'?i+1:0)+'<span class="token-meta"><span class="token-title"><b>'+esc(l.name||'Token')+'</b>'+(l.symbol?'<span class="token-symbol">$'+esc(l.symbol)+'</span>':'')+'</span><span class="token-sub"><code>'+esc(String(l.token).slice(0,6)+'…'+String(l.token).slice(-4))+'</code>'+(l.tax!=null?'<span class="fee-pill">fee '+esc(l.tax)+'%</span>':'')+'</span>'+(l.ts?'<span class="token-date">'+esc(when(l.ts))+'</span>':'')+'</span></div></td>'
-  +'<td class="volume-cell">'+money(l.volume24h)+'</td>'
+  +'<td><div class="token-cell">'+tokenLogo(l,mode==='top'?i+1:0)+'<span class="token-meta"><span class="token-title"><b>'+esc(l.name||'Token')+'</b>'+(l.symbol?'<span class="token-symbol">$'+esc(l.symbol)+'</span>':'')+'</span><span class="token-sub"><code>'+esc(String(l.token).slice(0,6)+'…'+String(l.token).slice(-4))+'</code>'+(l.chainLabel?'<span class="fee-pill">'+esc(l.chainLabel)+'</span>':'')+(l.tax!=null?'<span class="fee-pill">fee '+esc(l.tax)+'%</span>':'')+'</span>'+(l.ts?'<span class="token-date">'+esc(when(l.ts))+'</span>':'')+'</span></div></td>'
+  +'<td class="volume-cell">'+money(l.featured?l.volume:l.volume24h)+'</td>'
   +'<td class="volume-cell">'+(l.marketCap!=null&&!isNaN(l.marketCap)?'$'+money(l.marketCap):'—')+'</td>'
+  +'<td class="volume-cell">'+(l.holders!=null&&!isNaN(l.holders)?Number(l.holders).toLocaleString('en-US'):'—')+'</td>'
   +'<td><a class="btn trade-btn" href="'+esc(trade)+'" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a></td></tr>';
  }).join('');
   backfillImages();
