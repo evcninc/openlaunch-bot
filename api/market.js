@@ -2,9 +2,10 @@
 //  launches: newest tokens launched through OpenLaunch Bot (agent name,
 //            token logo, token, Trade on OpenLaunch link), from
 //            api/_market.js.
-//  top:      the same launches ranked by real 24h volume (DexScreener,
-//            Base). Volume is null when no indexer reports it yet —
-//            shown honestly as "—", never invented.
+//  top:      Top 5 OpenLaunch exactly as openlaunch.lol/?sort=volume.
+//  graduated: live OpenLaunch tokens at/above the $20,000 market-cap
+//            graduation line (OpenLaunch launches straight to a pool, so
+//            there is no bonding-curve migration to report).
 //  ?imageFor=0x…: resolve one token's logo from its public OpenLaunch
 //            page. This backfills launches recorded before the logo URL
 //            was kept in browser-local Market history. The upstream URL
@@ -127,6 +128,46 @@ async function openLaunchTop5() {
   } catch { return null; }
 }
 
+// Graduated: live OpenLaunch tokens whose market cap (FDV USD) has crossed
+// the $20,000 graduation line, from the same public list API sorted by
+// all-time volume. Absurd fake-quote FDVs are excluded. Sorted by market
+// cap, highest first, max 20. Featured only — never agent launches.
+async function openLaunchGraduated() {
+  try {
+    const r = await fetch('https://openlaunch.lol/api/launch/list?sort=volume&limit=100',
+      { headers: { accept: 'application/json', 'user-agent': 'OpenLaunchBot/1.0 (+https://openlaunch-bot.vercel.app)' },
+        signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null);
+    const rows = (j && Array.isArray(j.launches) ? j.launches : [])
+      .filter(x => x && ADDRESS.test(String(x.token || '')) &&
+        Number(x.fdv_usd) >= 20000 && Number(x.fdv_usd) < 1000000 && Number(x.volume_usd) > 0)
+      .sort((a, b) => Number(b.fdv_usd) - Number(a.fdv_usd))
+      .slice(0, 20)
+      .map((x, i) => ({
+        featured: true,
+        graduated: true,
+        rank: i + 1,
+        agentName: '🎓 Graduated',
+        agentId: '#' + (i + 1) + ' · ' + (CHAIN_LABEL[x.chain] || String(x.chain || '')),
+        chain: String(x.chain || ''),
+        chainLabel: CHAIN_LABEL[x.chain] || String(x.chain || ''),
+        xhandle: x.x_handle ? '@' + String(x.x_handle).replace(/^@/, '') : null,
+        name: String(x.name || 'Token'),
+        symbol: String(x.symbol || ''),
+        token: String(x.token),
+        image: cleanImage(x.image_url),
+        tradeUrl: 'https://openlaunch.lol/t/' + String(x.chain || 'base') + '/' + String(x.token),
+        ts: x.block_time ? Date.parse(x.block_time) || null : null,
+        volume: Number(x.volume_usd || 0),
+        volume24h: Number(x.volume_24h_usd || 0),
+        marketCap: Number(x.fdv_usd),
+        holders: Number.isFinite(Number(x.holders)) ? Number(x.holders) : null,
+      }));
+    return rows;
+  } catch { return null; }
+}
+
 export default async function handler(req, res) {
   res.setHeader('access-control-allow-origin', '*');
   res.setHeader('access-control-allow-methods', 'GET, OPTIONS');
@@ -154,11 +195,13 @@ export default async function handler(req, res) {
       }
       return { ...launch, image, ...(await tokenStats(launch.token)) };
     }));
-    const featured = (await openLaunchTop5()) || FEATURED_TOP;
+    const [featuredLive, graduatedLive] = await Promise.all([openLaunchTop5(), openLaunchGraduated()]);
+    const featured = featuredLive || FEATURED_TOP;
+    const graduated = graduatedLive || [];
     const top = featured;
     res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=120');
-    return res.status(200).json({ configured, count: enriched.length, launches: enriched, featured, topOpenLaunch: featured, top });
+    return res.status(200).json({ configured, count: enriched.length, launches: enriched, featured, topOpenLaunch: featured, graduated, top });
   } catch {
-    return res.status(200).json({ configured: true, count: 0, launches: [], featured: FEATURED_TOP, top: FEATURED_TOP, message: 'Market history is temporarily unavailable.' });
+    return res.status(200).json({ configured: true, count: 0, launches: [], featured: FEATURED_TOP, graduated: [], top: FEATURED_TOP, message: 'Market history is temporarily unavailable.' });
   }
 }
