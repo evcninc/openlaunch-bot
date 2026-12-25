@@ -64,6 +64,7 @@ h1{font-size:clamp(40px,6.4vw,72px);margin:20px 0 12px;line-height:1.0;letter-sp
 .sub{grid-column:1;color:var(--mut);font-size:17.5px;max-width:560px;line-height:1.68;margin:0}
 .sub b{color:#e8f1ff}
 .hero-cta{grid-column:1;margin:26px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}.hero-cta .btn{width:100%;min-height:54px;padding:0 18px;white-space:nowrap;text-decoration:none}
+.share-row{margin:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}.share-row .btn{width:100%;min-height:52px;padding:0 18px;white-space:nowrap;text-decoration:none;box-sizing:border-box}
 .console{grid-column:1;margin-top:28px;background:rgba(2,8,36,.82);border:1px solid var(--line);border-radius:16px;padding:15px 18px;font-family:var(--mono);font-size:13px;line-height:1.95;color:#9fc6ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 44px rgba(0,0,0,.4);text-align:left;overflow-x:auto;white-space:nowrap}
 .console .c-dim{color:#5f7db3}.console .c-ok{color:var(--green)}.console .c-cmd{color:#fff}
 /* cards & grids */
@@ -142,6 +143,7 @@ footer{text-align:center;color:var(--dim);padding:34px 20px 44px;border-top:1px 
  .msg{max-width:100%}.statusbar{gap:6px 16px;font-size:11px}
  .card{padding:20px}.chat{padding:48px 14px 14px}
  .hero-cta{gap:10px}.hero-cta .btn{min-height:50px;padding:0 10px;font-size:13.5px}
+ .share-row{gap:10px;max-width:none}.share-row .btn{min-height:50px;padding:0 10px;font-size:13.5px}
 }
 </style><script>
 /* Agent persistence (multi-layer): the preview panel wipes localStorage on
@@ -303,7 +305,7 @@ window.unlockLaunch=function(){
 <div id="xverify" style="display:none"><label>3 · Post on X to verify, then paste the post link</label>
 <p style="color:#bcd6ff;line-height:1.6">Share this post on X, then paste the link to your post below. When verification succeeds, launch unlocks and your <b>Agent menu</b> appears with your agent name.</p>
 <textarea id="xsharetext" rows="3" readonly onclick="this.select()"></textarea>
-<p><a class="btn" id="xsharebtn" style="display:inline-block;text-decoration:none" href="https://x.com/intent/post" target="_blank" rel="noopener" onclick="return shareOnX(event)">𝕏 Share on X</a> <button type="button" class="btn" onclick="copyShareText(this)">Copy post text</button></p>
+<p class="share-row"><a class="btn" id="xsharebtn" href="https://x.com/intent/post" target="_blank" rel="noopener" onclick="return shareOnX(event)">𝕏 Share on X</a><button type="button" class="btn" onclick="copyShareText(this)">Copy post text</button></p>
 <p id="xsharestate" aria-live="polite" style="color:#8fb4f5">Tap 𝕏 Share on X — X opens with the post ready. If this preview blocks popups, the post text is copied instead so you can paste it on X yourself.</p>
 <div id="xsharemanual" style="display:none"><label>Manual share link (copy &amp; open in your browser)</label><input id="xshareurl" readonly onclick="this.select()"></div>
 <script>
