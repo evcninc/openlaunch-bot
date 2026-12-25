@@ -14,23 +14,12 @@ import { listLaunches } from './_market.js';
 
 const ADDRESS = /^0x[a-fA-F0-9]{40}$/;
 
-// Top 5 OpenLaunch tokens on Base by real 24h volume, shown in the Top tab
-// only — not OpenLaunch Bot agent launches, so they are never counted in
-// launches/count and never appear under New. Live from the public
-// OpenLaunch list API; market cap is its live FDV in USD. The static entry
-// below is only a fallback if that API is unreachable.
-const FEATURED_TOP = [{
-  featured: true,
-  agentName: '★ Top token',
-  agentId: 'Featured',
-  xhandle: '@museworldhq',
-  name: 'MuseWorld',
-  symbol: 'MUSEWORLD',
-  token: '0x882c8e35504d58979b1280fe76d6553f717029f8',
-  image: 'https://openlaunch.lol/api/launch/image/t/3d544dbdba651077b857b49607ed6806d8a4d65fb8d1eb3a.webp',
-  tradeUrl: 'https://openlaunch.lol/t/base/0x882c8e35504d58979b1280fe76d6553f717029f8',
-  ts: null,
-}];
+// Top 5 exactly as https://openlaunch.lol/?sort=volume — all chains,
+// all-time volume (the page's default window), API order preserved.
+// Featured only: never counted as OpenLaunch Bot agent launches, never
+// under New. No static fallback: stale rows would not match the page.
+const FEATURED_TOP = [];
+const CHAIN_LABEL = { base: 'Base', arc: 'Arc', robinhood: 'Robinhood', elysium: 'Elysium' };
 
 function cleanImage(value) {
   let url = String(value || '').trim().replace(/\\\//g, '/');
@@ -101,33 +90,38 @@ async function tokenStats(token) {
 }
 
 
-// Live Top 5 on OpenLaunch (Base, by 24h volume). Rows with an absurd FDV
-// (mispriced quote spam, e.g. fake USDT pools) are dropped, never shown.
+// Live Top 5 mirroring openlaunch.lol/?sort=volume exactly: same public
+// list API the page uses, sort=volume with its defaults (window=all,
+// all chains), first 5 in API order. Volume = all-time volume_usd,
+// market cap = live fdv_usd, holders = live holders count.
 async function openLaunchTop5() {
   try {
-    const r = await fetch('https://openlaunch.lol/api/launch/list?sort=volume&window=24h&chain=base&mcap=filtered&limit=20',
+    const r = await fetch('https://openlaunch.lol/api/launch/list?sort=volume&limit=5',
       { headers: { accept: 'application/json', 'user-agent': 'OpenLaunchBot/1.0 (+https://openlaunch-bot.vercel.app)' },
         signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     const j = await r.json().catch(() => null);
     const rows = (j && Array.isArray(j.launches) ? j.launches : [])
-      .filter(x => x && ADDRESS.test(String(x.token || '')) && x.chain === 'base'
-        && Number.isFinite(Number(x.fdv_usd)) && Number(x.fdv_usd) > 0 && Number(x.fdv_usd) < 1e9)
-      .sort((a, b) => Number(b.volume_24h_usd || 0) - Number(a.volume_24h_usd || 0))
+      .filter(x => x && ADDRESS.test(String(x.token || '')))
       .slice(0, 5)
       .map((x, i) => ({
         featured: true,
+        rank: i + 1,
         agentName: '★ Top 5 OpenLaunch',
-        agentId: '#' + (i + 1) + ' on OpenLaunch',
-        xhandle: String(x.token).toLowerCase() === '0x882c8e35504d58979b1280fe76d6553f717029f8' ? '@museworldhq' : (x.x_handle ? '@' + String(x.x_handle).replace(/^@/, '') : null),
-        name: String(x.token).toLowerCase() === '0x882c8e35504d58979b1280fe76d6553f717029f8' ? 'MuseWorld' : String(x.name || 'Token'),
+        agentId: '#' + (i + 1) + ' · ' + (CHAIN_LABEL[x.chain] || String(x.chain || '')),
+        chain: String(x.chain || ''),
+        chainLabel: CHAIN_LABEL[x.chain] || String(x.chain || ''),
+        xhandle: x.x_handle ? '@' + String(x.x_handle).replace(/^@/, '') : null,
+        name: String(x.name || 'Token'),
         symbol: String(x.symbol || ''),
         token: String(x.token),
         image: cleanImage(x.image_url),
-        tradeUrl: 'https://openlaunch.lol/t/base/' + String(x.token),
+        tradeUrl: 'https://openlaunch.lol/t/' + String(x.chain || 'base') + '/' + String(x.token),
         ts: x.block_time ? Date.parse(x.block_time) || null : null,
+        volume: Number(x.volume_usd || 0),
         volume24h: Number(x.volume_24h_usd || 0),
-        marketCap: Number(x.fdv_usd),
+        marketCap: Number.isFinite(Number(x.fdv_usd)) ? Number(x.fdv_usd) : null,
+        holders: Number.isFinite(Number(x.holders)) ? Number(x.holders) : null,
       }));
     return rows.length ? rows : null;
   } catch { return null; }
@@ -160,11 +154,8 @@ export default async function handler(req, res) {
       }
       return { ...launch, image, ...(await tokenStats(launch.token)) };
     }));
-    const liveTop = await openLaunchTop5();
-    const featured = liveTop || await Promise.all(FEATURED_TOP
-      .filter(f => !enriched.some(l => String(l.token).toLowerCase() === f.token.toLowerCase()))
-      .map(async f => ({ ...f, ...(await tokenStats(f.token)) })));
-    const top = [...enriched, ...featured].sort((a, b) => (b.volume24h ?? -1) - (a.volume24h ?? -1)).slice(0, 10);
+    const featured = (await openLaunchTop5()) || FEATURED_TOP;
+    const top = featured;
     res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=120');
     return res.status(200).json({ configured, count: enriched.length, launches: enriched, featured, topOpenLaunch: featured, top });
   } catch {
