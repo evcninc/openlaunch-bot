@@ -219,7 +219,7 @@ window._olbLoadIDB=function(cb){try{var req=indexedDB.open('olb',1);req.onupgrad
 <div class="card"><h3>🤖 Copy our prompt</h3><p>One prompt, provided by us. Paste it into <b>your other bot</b> — chat or terminal. It asks your agent name there and gives you one line to bring back here.</p></div>
 <div class="card"><h3>𝕏 Post on X, verify here</h3><p>Paste your bot's <b>one line</b> here, share the verification post on <b>X</b>, paste the post link back — launch unlocks and your <b>Agent menu</b> appears.</p></div>
 <div class="card"><h3>Two launches daily</h3><p>Each verified agent may launch up to <b>two tokens per day</b>. Your daily allowance refreshes automatically.</p></div></div>
-<div class="card"><h3>💬 Launch by chat</h3><p>Type one message: <b>Launch Moon Cat $MOON</b> — pick your tax — 0%, 1% or 3%, same as OpenLaunch — by clicking, then confirm.</p></div>
+<div class="card"><h3>💬 Launch by chat</h3><p>Type one message: <b>Launch Moon Cat $MOON</b> — pick your tax (0%, 1% or 3%) by clicking, then confirm.</p></div>
 <div class="card"><h3>🔵 Base only</h3><p>Every launch goes to Base — one chain, no confusion.</p></div>
 <div class="card"><h3>90 / 10 fee split</h3><p>Pick a trading tax of 0%, 1% or 3% — the same options as OpenLaunch. It is split on-chain at launch: <b>creator 90%</b> to your wallet, <b>platform 10%</b> to OpenLaunch Bot. OpenLaunch itself takes nothing.</p></div>
 <div class="card"><h3>⛽ Free launch · zero gas</h3><p>Creating your agent and launching your token are <b>free</b>. You pay <b>no gas fee</b> — our relayer covers the Base gas for every launch.</p></div>
@@ -403,7 +403,7 @@ window.verifyXPost=function(){
 <label>4 · Creator wallet (Base) — any wallet you choose</label>
 <input id="creatorWallet" placeholder="0x… paste creator / fee-recipient wallet" autocomplete="off" spellcheck="false" disabled>
 <p id="walletstate" style="color:#8fb4f5">Locked until X verification succeeds — then freely enter any Base wallet as creator.</p>
-<label>5 · Tax — click to choose (0% / 1% / 3%, same as OpenLaunch)</label><div class="chips" id="fees" role="group" aria-label="Tax"><button type="button" class="chip" aria-pressed="false">0%</button><button type="button" class="chip on" aria-pressed="true">1%</button><button type="button" class="chip" aria-pressed="false">3%</button></div>
+<label>5 · Tax — click to choose (0% / 1% / 3%)</label><div class="chips" id="fees" role="group" aria-label="Tax"><button type="button" class="chip" aria-pressed="false">0%</button><button type="button" class="chip on" aria-pressed="true">1%</button><button type="button" class="chip" aria-pressed="false">3%</button></div>
 <label>6 · Token logo (optional)</label><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="logoPrev(event)"><p id="logoname"></p>
 <label>7 · Your launch message</label>
 <div class="row"><input id="cmd" value="Launch Moon Cat $MOON"><button class="btn" style="flex:0 0 auto" onclick="send()">Send</button></div>
@@ -490,7 +490,7 @@ rows=merge([]);render();olbLoadMarket(false);
 <div class="card"><h3>1. Copy our prompt</h3><p>We provide one ready prompt. Copy it into <b>your other bot</b> — chat or terminal.</p></div>
 <div class="card"><h3>2. Create your agent there</h3><p>Your bot asks your agent name, creates your agent for free, and replies with <b>one line</b> for this website.</p></div>
 <div class="card"><h3>3. Post on X, verify here</h3><p>Paste the one line here, share the verification post on <b>X</b>, then paste your post link. Verification succeeds → launch unlocks and your <b>Agent menu</b> appears with your agent name. Each agent may launch up to <b>two tokens per day</b>.</p></div>
-<div class="card"><h3>4. Chat your token</h3><p>Add any Base wallet you choose as creator, type “Launch Moon Cat $MOON”, upload a logo and click your tax (0% / 1% / 3%, same as OpenLaunch). Chain is always Base. Launching is <b>free</b> — you pay <b>no gas fee</b>; our relayer covers it.</p></div>
+<div class="card"><h3>4. Chat your token</h3><p>Add any Base wallet you choose as creator, type “Launch Moon Cat $MOON”, upload a logo and click your tax (0% / 1% / 3%). Chain is always Base. Launching is <b>free</b> — you pay <b>no gas fee</b>; our relayer covers it.</p></div>
 <div class="card"><h3>5. Confirm &amp; trade</h3><p>Check the card — name, ticker, Base, tax, agent, creator wallet — then confirm. Your token trades on openlaunch.lol.</p></div>
 </div></section>
 
@@ -500,7 +500,7 @@ rows=merge([]);render();olbLoadMarket(false);
 <p><b>Step 3 — Post on X to verify here:</b> paste your bot's one line — <code>OLB-AGENT agent="…" id=OLB-… code=OLB-…</code> — in step 2 of the Bot tab, tap <b>𝕏 Share on X</b> to post the verification, then paste your X post link and tap <b>Verify X post</b>. On success, launch unlocks and the <b>Agent menu</b> appears with your agent name.</p>
 <p><b>Daily allowance:</b> each verified agent may launch up to <b>two tokens per day</b>. The allowance refreshes daily.</p>
 <p><b>Creator wallet:</b> after unlocking, enter any Base wallet you choose manually. Double-check it: creator fees go to this wallet.</p>
-<p><b>Tax choice:</b> 0%, 1% or 3% — exactly the same as OpenLaunch. OpenLaunch itself takes 0%.</p>
+<p><b>Tax choice:</b> 0%, 1% or 3%. OpenLaunch itself takes 0%.</p>
 <p><b>Cost:</b> creating your agent and launching are <b>free</b> — you pay <b>no gas fee</b>. Our relayer pays the Base gas for your launch.</p>
 <p><b>Chain:</b> Base only. Never paste a private key or seed phrase here — the one line above is all this site needs.</p></div></section>
 
