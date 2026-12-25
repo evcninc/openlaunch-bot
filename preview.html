@@ -5,7 +5,7 @@
 a{color:#7db4ff}header{position:sticky;top:0;z-index:9;background:rgba(2,16,80,.88);backdrop-filter:blur(12px);border-bottom:1px solid #1d4ed866;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}.brand img{width:42px;height:42px;border-radius:12px}
 nav{display:flex;gap:6px;overflow-x:auto;flex:1}nav button,nav a{background:none;border:0;color:#bcd6ff;padding:9px 13px;border-radius:99px;cursor:pointer;font-weight:700;white-space:nowrap;text-decoration:none}nav button.on,nav a.on{background:#155eef;color:#fff}
-.btn{background:#155eef;color:#fff;border:0;padding:12px 20px;border-radius:99px;font-weight:800;cursor:pointer}.btn:hover{background:#2f74ff}.btn.ghost{background:#0a2470;border:1px solid #2f74ff}
+.btn{background:#155eef;color:#fff;border:0;padding:12px 20px;border-radius:99px;font-weight:800;cursor:pointer}.btn:hover{background:#2f74ff}.btn.ghost{background:#0a2470;border:1px solid #2f74ff}.btn.logout{background:#3a0a14;border:1px solid #f43f5e;color:#fecdd3}.btn.logout:hover{background:#5b1120;color:#fff}
 main{max-width:1080px;margin:auto;padding:28px 18px 70px}.page{display:none}.page.on,.page:target{display:block}main:not(:has(.page:target)):not(:has(.page.on)) #home{display:block}main:has(.page:target) .page.on:not(:target){display:none}
 .hero{text-align:center;padding:34px 10px}.robot{position:relative;width:min(340px,80vw);margin:auto;animation:bob 3.4s ease-in-out infinite}
 .robot img{width:100%;border-radius:36px;box-shadow:0 24px 70px #155eef66;display:block}
@@ -50,6 +50,34 @@ window._olbClearPersist=function(){
  try{history.replaceState(null,'','#'+window._olbPage())}catch(e){}
  try{var req=indexedDB.open('olb',1);req.onupgradeneeded=function(){req.result.createObjectStore('kv')};req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').delete('agent')}catch(e){}}}catch(e){}
 };
+
+window.olbLogout=function(){
+ if(window._olbLoggingOut)return false;window._olbLoggingOut=true;
+ try{
+  window._olbAgentVerified=null;window._olbPending=null;
+  if(window._olbClearPersist)window._olbClearPersist();
+  if(typeof window.resetAgent==='function'){try{window.resetAgent()}catch(e){}}
+  var nav=document.getElementById('nav-agent');if(nav){nav.style.display='none';nav.textContent='🤖 Agent';nav.classList.remove('on')}
+  var btn=document.getElementById('agentBtn');if(btn){btn.textContent='🤖 Get verified';btn.onclick=function(){if(window.go)go('bot');else location.hash='bot'}}
+  var card=document.getElementById('agentcard');if(card)card.innerHTML='';
+  var page=document.getElementById('agentpage');
+  if(page)page.innerHTML='<div class="card"><h3>🔒 No verified agent yet</h3><p>Create your agent with the prompt in the Bot tab, post on X, and paste the post link there. Your Agent menu appears here with your agent name once verification succeeds.</p><p><button class="btn" onclick="if(window.go)go(\'bot\');else location.hash=\'bot\'">Go to Bot</button></p></div>';
+  var w=document.getElementById('creatorWallet');if(w)w.disabled=true;
+  var ws=document.getElementById('walletstate');if(ws)ws.textContent='Locked until X verification succeeds — then freely enter any Base wallet as creator.';
+  var line=document.getElementById('verifiedLine');if(line)line.value='';
+  var xp=document.getElementById('xposturl');if(xp)xp.value='';
+  var xv=document.getElementById('xverify');if(xv)xv.style.display='none';
+  var vb=document.getElementById('verifyBtn');if(vb)vb.textContent='Verify X post';
+  var st=document.getElementById('verifystate');if(st)st.textContent='🔒 Logged out. Launch locked — create or verify an agent to continue.';
+  var vs=document.getElementById('xverifystate');if(vs)vs.innerHTML='Paste your X post link above — verification runs automatically, or tap <b>Verify X post</b>.';
+  var cf=document.getElementById('confirm');if(cf)cf.innerHTML='';
+  if(typeof window.go==='function'){try{go('bot')}catch(e){location.hash='bot'}}
+  else{document.querySelectorAll('.page').forEach(function(pg){pg.classList.toggle('on',pg.id==='bot')});document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.id==='nav-bot')});location.hash='bot';try{scrollTo(0,0)}catch(e){}}
+  try{history.replaceState(null,'','#bot')}catch(e){}
+ }finally{window._olbLoggingOut=false}
+ return true;
+};
+window.logoutAgent=window.olbLogout;
 window._olbLoad=function(){var a=window._olbHashAgent();if(a)return a;
  var stores=[];try{stores.push(localStorage.getItem('olb-agent2'))}catch(e){}
  try{stores.push(sessionStorage.getItem('olb-agent2'))}catch(e){}
@@ -234,9 +262,9 @@ window.verifyXPost=function(){
  var nav=document.getElementById('nav-agent');if(nav){nav.style.display='';nav.textContent='🤖 '+agent.name}
  var btn=document.getElementById('agentBtn');if(btn){btn.textContent='✓ '+agent.name;btn.onclick=function(){if(window.go)go('agent');else location.hash='agent'}}
  var card=document.getElementById('agentcard');
- if(card)card.innerHTML='<div class="agentcard">🤖 <b>'+esc(agent.name)+'</b> · Agent ID <code>'+esc(agent.id)+'</code> <span class="badge">✓ Verified by X post</span>'+(agent.xhandle?' <span style="color:#8fb4f5">'+esc(agent.xhandle)+'</span>':'')+'</div>';
+ if(card)card.innerHTML='<div class="agentcard">🤖 <b>'+esc(agent.name)+'</b> · Agent ID <code>'+esc(agent.id)+'</code> <span class="badge">✓ Verified by X post</span>'+(agent.xhandle?' <span style="color:#8fb4f5">'+esc(agent.xhandle)+'</span>':'')+'<br><button class="btn logout" style="padding:8px 16px;margin-top:8px" onclick="olbLogout()">🚪 Logout</button></div>';
  var page=document.getElementById('agentpage');
- if(page)page.innerHTML='<div class="card"><h3>🤖 '+esc(agent.name)+'</h3><p>Agent ID <code>'+esc(agent.id)+'</code> <span class="badge">✓ Verified by X post</span></p>'+(agent.xhandle?'<p>X: <b>'+esc(agent.xhandle)+'</b></p>':'')+'<p>Verification post: <a href="'+esc(agent.xpost)+'" target="_blank" rel="noopener">'+esc(agent.xpost)+'</a></p><p>Daily allowance: <b>2 of 2 launches remaining today</b></p><p><button class="btn" onclick="go(\'bot\')">Launch a token</button></p></div>';
+ if(page)page.innerHTML='<div class="card"><h3>🤖 '+esc(agent.name)+'</h3><p>Agent ID <code>'+esc(agent.id)+'</code> <span class="badge">✓ Verified by X post</span></p>'+(agent.xhandle?'<p>X: <b>'+esc(agent.xhandle)+'</b></p>':'')+'<p>Verification post: <a href="'+esc(agent.xpost)+'" target="_blank" rel="noopener">'+esc(agent.xpost)+'</a></p><p>Daily allowance: <b>2 of 2 launches remaining today</b></p><p><button class="btn" onclick="go(\'bot\')">Launch a token</button> <button class="btn logout" onclick="olbLogout()">🚪 Logout</button></p></div>';
  var w=document.getElementById('creatorWallet');if(w)w.disabled=false;
  var ws=document.getElementById('walletstate');if(ws)ws.textContent='✓ Unlocked — now freely enter any Base wallet you choose as creator / fee recipient.';
  if(vbtn)vbtn.textContent='Verified ✓';
@@ -275,7 +303,7 @@ window.verifyXPost=function(){
   var nav=document.getElementById('nav-agent');if(nav){nav.style.display='';nav.textContent='🤖 '+agent.name}
   var btn=document.getElementById('agentBtn');if(btn){btn.textContent='✓ '+agent.name;btn.onclick=function(){if(window.go)go('agent');else location.hash='agent&agent='+window._olbEnc(agent)}}
   var card=document.getElementById('agentcard');
-  if(card)card.innerHTML='<div class="agentcard">🤖 <b>'+esc(agent.name)+'</b> · Agent ID <code>'+esc(agent.id)+'</code> <span class="badge">✓ Verified by X post</span>'+(agent.xhandle?' <span style="color:#8fb4f5">'+esc(agent.xhandle)+'</span>':'')+'<br><span style="color:#8fb4f5">Saved on this device — refresh keeps this agent.</span></div>';
+  if(card)card.innerHTML='<div class="agentcard">🤖 <b>'+esc(agent.name)+'</b> · Agent ID <code>'+esc(agent.id)+'</code> <span class="badge">✓ Verified by X post</span>'+(agent.xhandle?' <span style="color:#8fb4f5">'+esc(agent.xhandle)+'</span>':'')+'<br><span style="color:#8fb4f5">Saved on this device — refresh keeps this agent.</span><br><button class="btn logout" style="padding:8px 16px;margin-top:8px" onclick="olbLogout()">🚪 Logout</button></div>';
   var line=document.getElementById('verifiedLine');if(line)line.value='OLB-AGENT agent="'+agent.name+'" id='+agent.id+' code='+(agent.code||agent.id);
   var x=document.getElementById('xverify');if(x)x.style.display='block';
   var xp=document.getElementById('xposturl');if(xp&&agent.xpost)xp.value=agent.xpost;
@@ -285,7 +313,7 @@ window.verifyXPost=function(){
   var w=document.getElementById('creatorWallet');if(w)w.disabled=false;
   var ws=document.getElementById('walletstate');if(ws)ws.textContent='✓ Unlocked — now freely enter any Base wallet you choose as creator / fee recipient.';
   var page=document.getElementById('agentpage');
-  if(page)page.innerHTML='<div class="card"><h3>🤖 '+esc(agent.name)+'</h3><p>Agent ID <code>'+esc(agent.id)+'</code> <span class="badge">✓ Verified by X post</span></p>'+(agent.xhandle?'<p>X: <b>'+esc(agent.xhandle)+'</b></p>':'')+(agent.xpost?'<p>Verification post: <a href="'+esc(agent.xpost)+'" target="_blank" rel="noopener">'+esc(agent.xpost)+'</a></p>':'')+'<p>Daily allowance: <b>2 of 2 launches remaining today</b></p><p style="color:#8fb4f5">Saved on this device — refresh keeps this agent. Restore link (bookmark it):</p><input readonly onclick="this.select()" value="'+esc(location.href)+'"><p><button class="btn" onclick="go(\'bot\')">Launch a token</button></p></div>';
+  if(page)page.innerHTML='<div class="card"><h3>🤖 '+esc(agent.name)+'</h3><p>Agent ID <code>'+esc(agent.id)+'</code> <span class="badge">✓ Verified by X post</span></p>'+(agent.xhandle?'<p>X: <b>'+esc(agent.xhandle)+'</b></p>':'')+(agent.xpost?'<p>Verification post: <a href="'+esc(agent.xpost)+'" target="_blank" rel="noopener">'+esc(agent.xpost)+'</a></p>':'')+'<p>Daily allowance: <b>2 of 2 launches remaining today</b></p><p style="color:#8fb4f5">Saved on this device — refresh keeps this agent.</p><p><button class="btn" onclick="go(\'bot\')">Launch a token</button> <button class="btn logout" onclick="olbLogout()">🚪 Logout</button></p></div>';
  };
  var a=window._olbLoad?window._olbLoad():null;
  if(a){if(window._olbPersist)window._olbPersist(a);render(a)}
@@ -396,8 +424,8 @@ function renderAgent(){
   document.getElementById('verifystate').textContent='🔒 Launch locked. Create your agent with your other bot, paste its one line above, then verify with an X post.';showQuota();return}
  btn.textContent='✓ '+agent.name;btn.onclick=function(){go('agent')};
  if(navA){navA.style.display='';navA.textContent='🤖 '+agent.name}
- if(page)page.innerHTML='<div class="card"><h3>🤖 '+esc(agent.name)+'</h3><p>Agent ID <code>'+agent.id+'</code> <span class="badge">✓ Verified by X post</span></p>'+(agent.xhandle?'<p>X: <b>'+esc(agent.xhandle)+'</b></p>':'')+(agent.xpost?'<p>Verification post: <a href="'+esc(agent.xpost)+'" target="_blank" rel="noopener">'+esc(agent.xpost)+'</a></p>':'')+'<p>Daily allowance: <b>'+quotaText()+'</b></p><p><button class="btn" onclick="go(\'bot\')">Launch a token</button> <button class="btn ghost" onclick="resetAgent()">Use a different agent</button></p></div>';
- card.innerHTML='<div class="agentcard">🤖 <b>'+esc(agent.name)+'</b> · Agent ID <code>'+agent.id+'</code> <span class="badge">✓ Verified by X post</span>'+(agent.xhandle?' <span style="color:#8fb4f5">'+esc(agent.xhandle)+'</span>':'')+'<br><button class="btn ghost" style="padding:8px 16px" onclick="resetAgent()">Use a different agent</button></div>';
+ if(page)page.innerHTML='<div class="card"><h3>🤖 '+esc(agent.name)+'</h3><p>Agent ID <code>'+agent.id+'</code> <span class="badge">✓ Verified by X post</span></p>'+(agent.xhandle?'<p>X: <b>'+esc(agent.xhandle)+'</b></p>':'')+(agent.xpost?'<p>Verification post: <a href="'+esc(agent.xpost)+'" target="_blank" rel="noopener">'+esc(agent.xpost)+'</a></p>':'')+'<p>Daily allowance: <b>'+quotaText()+'</b></p><p><button class="btn" onclick="go(\'bot\')">Launch a token</button> <button class="btn logout" onclick="olbLogout()">🚪 Logout</button></p></div>';
+ card.innerHTML='<div class="agentcard">🤖 <b>'+esc(agent.name)+'</b> · Agent ID <code>'+agent.id+'</code> <span class="badge">✓ Verified by X post</span>'+(agent.xhandle?' <span style="color:#8fb4f5">'+esc(agent.xhandle)+'</span>':'')+'<br><button class="btn logout" style="padding:8px 16px;margin-top:8px" onclick="olbLogout()">🚪 Logout</button></div>';
  document.getElementById('creatorWallet').disabled=false;
  document.getElementById('walletstate').textContent='✓ Unlocked — now freely enter any Base wallet you choose as creator / fee recipient.';
  document.getElementById('verifystate').textContent='✓ X verification succeeded — launch unlocked. Your Agent menu is up top: 🤖 '+agent.name;
