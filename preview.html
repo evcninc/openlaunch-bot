@@ -129,6 +129,11 @@ table{width:100%;border-collapse:collapse}
 th{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line2);text-align:left}
 td{padding:15px 14px;border-bottom:1px solid rgba(96,150,255,.13);text-align:left;vertical-align:middle;line-height:1.55}
 tbody tr{transition:background .15s}tbody tr:hover{background:rgba(37,99,235,.1)}
+/* professional token identity in Market */
+.agent-cell{display:flex;align-items:center;gap:11px;min-width:170px}.agent-avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#2563eb,#7c3aed);border:1px solid rgba(191,219,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px -8px rgba(37,99,235,.9);font-size:19px}.agent-meta{min-width:0;line-height:1.42}.agent-meta code{font-size:11.5px;padding:1px 7px}.agent-x{color:#8fb4f5;font-size:13.5px}
+.token-cell{display:flex;align-items:center;gap:14px;min-width:250px}.token-logo-wrap{position:relative;width:54px;height:54px;flex:0 0 54px;border-radius:16px;padding:2px;background:linear-gradient(145deg,rgba(147,197,253,.95),rgba(37,99,235,.45) 48%,rgba(124,58,237,.75));box-shadow:0 12px 28px -10px rgba(0,0,0,.85),0 0 24px rgba(37,99,235,.34),inset 0 1px 0 rgba(255,255,255,.45)}.token-logo{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:linear-gradient(145deg,hsl(var(--hue,217) 82% 48%),hsl(calc(var(--hue,217) + 42) 76% 34%));color:#fff;font-weight:900;font-size:17px;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.45)}.token-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#07164d}.token-rank{position:absolute;z-index:2;top:-8px;left:-8px;min-width:25px;height:25px;padding:0 6px;display:grid;place-items:center;border-radius:99px;background:linear-gradient(180deg,#fde68a,#f59e0b);border:1px solid rgba(255,255,255,.75);color:#451a03;font-size:12px;font-weight:900;box-shadow:0 7px 16px -6px rgba(0,0,0,.85)}
+.token-meta{min-width:0;line-height:1.42}.token-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16.5px;letter-spacing:-.01em}.token-symbol{display:inline-flex;align-items:center;min-height:23px;padding:1px 8px;border-radius:99px;background:rgba(34,211,238,.13);border:1px solid rgba(34,211,238,.42);color:#a5f3fc;font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.04em}.token-sub{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:4px;color:#8fb4f5;font-size:13px}.token-sub code{font-size:11.5px;padding:1px 7px}.fee-pill{display:inline-flex;padding:1px 8px;border-radius:99px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.38);color:#a7f3d0;font-weight:750}.token-date{color:#7e97c9;font-size:12.5px}.volume-cell{font-weight:850;color:#eaf2ff;white-space:nowrap}.trade-btn{white-space:nowrap;text-decoration:none;padding:0 17px}
+@media(max-width:560px){.token-cell{min-width:225px;gap:11px}.token-logo-wrap{width:48px;height:48px;flex-basis:48px;border-radius:14px}.token-logo{border-radius:12px}.agent-cell{min-width:155px}}
 footer{text-align:center;color:var(--dim);padding:34px 20px 44px;border-top:1px solid var(--line);font-size:14.5px;background:rgba(2,8,36,.5)}
 /* responsive */
 @media(max-width:900px){
@@ -451,12 +456,18 @@ window.verifyXPost=function(){
 <p id="mktstate" style="color:#8fb4f5">Base launches on openlaunch.lol: 4,798 · <a href="https://openlaunch.lol/" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a></p></div>
 <script>
 (function(){
-var mode='top',rows=[];
+var mode='top',rows=[],imageTried={};
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function money(v){if(v==null||isNaN(v))return '—';return '$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:2})}
 function when(ts){if(!ts)return '';try{return new Date(ts).toLocaleString()}catch(e){return ''}}
 function localRows(){try{return JSON.parse(localStorage.getItem('olb-market')||'[]')}catch(e){return window._olbMarket||[]}}
-function merge(list){var seen={},out=[];(list||[]).concat(localRows()).forEach(function(l){if(!l||!l.token)return;var k=String(l.token).toLowerCase();if(seen[k])return;seen[k]=1;out.push(l)});out.sort(function(a,b){return (b.ts||0)-(a.ts||0)});return out}
+function saveLocalRows(list){try{localStorage.setItem('olb-market',JSON.stringify(list.slice(0,200)))}catch(e){window._olbMarket=list}}
+function merge(list){var by={},out=[];(list||[]).concat(localRows()).forEach(function(l){if(!l||!l.token)return;var k=String(l.token).toLowerCase();if(!by[k]){by[k]=Object.assign({},l);out.push(by[k]);return}Object.keys(l).forEach(function(f){if((by[k][f]==null||by[k][f]==='')&&l[f]!=null&&l[f]!=='')by[k][f]=l[f]})});out.sort(function(a,b){return (b.ts||0)-(a.ts||0)});return out}
+function imageUrl(l){var u=String((l&&(l.image||l.imageUrl||l.image_url))||'').trim();if(/^ipfs:\/\//i.test(u))u='https://gateway.pinata.cloud/ipfs/'+u.replace(/^ipfs:\/\//i,'').replace(/^ipfs\//i,'');return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:''}
+function initials(l){var s=String((l&&l.symbol)||'').replace(/[^A-Za-z0-9]/g,'');if(s)return s.slice(0,2).toUpperCase();return String((l&&l.name)||'T').trim().slice(0,1).toUpperCase()||'T'}
+function hue(l){var s=String((l&&(l.token||l.symbol||l.name))||''),h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function tokenLogo(l,rank){var u=imageUrl(l),label=esc((l.name||'Token')+' logo');return '<span class="token-logo-wrap">'+(rank?'<span class="token-rank">#'+rank+'</span>':'')+'<span class="token-logo" style="--hue:'+hue(l)+'" aria-hidden="true">'+esc(initials(l))+(u?'<img src="'+esc(u)+'" alt="'+label+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</span></span>'}
+function backfillImages(){rows.filter(function(l){return !imageUrl(l)&&!imageTried[String(l.token).toLowerCase()]}).slice(0,20).forEach(function(l){var k=String(l.token).toLowerCase();imageTried[k]=1;fetch('/api/market?imageFor='+encodeURIComponent(l.token)).then(function(r){return r.json()}).then(function(j){if(!j||!j.image)return;l.image=j.image;var local=localRows(),changed=false;local.forEach(function(x){if(String(x.token).toLowerCase()===k&&!imageUrl(x)){x.image=j.image;changed=true}});if(changed)saveLocalRows(local);render()}).catch(function(){})})}
 function render(){
  var tb=document.getElementById('mktrows');if(!tb)return;
  var list=rows.slice();
@@ -465,20 +476,21 @@ function render(){
  if(!list.length){tb.innerHTML='<tr><td colspan="4">No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.</td></tr>';return}
  tb.innerHTML=list.map(function(l,i){
   var trade=l.tradeUrl||('https://openlaunch.lol/t/base/'+l.token);
-  return '<tr><td>🤖 <b>'+esc(l.agentName||'Agent')+'</b>'+(l.agentId?'<br><code>'+esc(l.agentId)+'</code>':'')+(l.xhandle?'<br><span style="color:#8fb4f5">'+esc(l.xhandle)+'</span>':'')+'</td>'
-  +'<td>'+(mode==='top'?('#'+(i+1)+' '):'')+'<b>'+esc(l.name||'')+' $'+esc(l.symbol||'')+'</b><br><code>'+esc(String(l.token).slice(0,6)+'…'+String(l.token).slice(-4))+'</code>'+(l.tax!=null?' · fee '+esc(l.tax)+'%':'')+(l.ts?'<br><span style="color:#8fb4f5">'+esc(when(l.ts))+'</span>':'')+'</td>'
-  +'<td>'+money(l.volume24h)+'</td>'
-  +'<td><a class="btn" style="display:inline-block;text-decoration:none;padding:9px 16px" href="'+esc(trade)+'" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a></td></tr>';
+  return '<tr><td><div class="agent-cell"><span class="agent-avatar" aria-hidden="true">🤖</span><span class="agent-meta"><b>'+esc(l.agentName||'Agent')+'</b>'+(l.agentId?'<br><code>'+esc(l.agentId)+'</code>':'')+(l.xhandle?'<br><span class="agent-x">'+esc(l.xhandle)+'</span>':'')+'</span></div></td>'
+  +'<td><div class="token-cell">'+tokenLogo(l,mode==='top'?i+1:0)+'<span class="token-meta"><span class="token-title"><b>'+esc(l.name||'Token')+'</b>'+(l.symbol?'<span class="token-symbol">$'+esc(l.symbol)+'</span>':'')+'</span><span class="token-sub"><code>'+esc(String(l.token).slice(0,6)+'…'+String(l.token).slice(-4))+'</code>'+(l.tax!=null?'<span class="fee-pill">fee '+esc(l.tax)+'%</span>':'')+'</span>'+(l.ts?'<span class="token-date">'+esc(when(l.ts))+'</span>':'')+'</span></div></td>'
+  +'<td class="volume-cell">'+money(l.volume24h)+'</td>'
+  +'<td><a class="btn trade-btn" href="'+esc(trade)+'" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a></td></tr>';
  }).join('');
+  backfillImages();
 }
 window.olbMarketTab=function(m){mode=m;var t=document.getElementById('mkt-top'),n=document.getElementById('mkt-new');if(t)t.classList.toggle('on',m==='top');if(n)n.classList.toggle('on',m==='new');render()};
 window.olbRecordLocalLaunch=function(l){var list=localRows().filter(function(x){return String(x.token).toLowerCase()!==String(l.token).toLowerCase()});list.unshift(l);try{localStorage.setItem('olb-market',JSON.stringify(list.slice(0,200)))}catch(e){window._olbMarket=list}rows=merge(rows);render()};
 window.olbLoadMarket=function(manual){
- rows=merge(rows);render();
+ if(manual)imageTried={};rows=merge(rows);render();
  var st=document.getElementById('mktstate');
  fetch('/api/market').then(function(r){return r.json()}).then(function(j){
   rows=merge(j.launches||[]);render();
-  if(st)st.innerHTML=(j.count?('<b>'+j.count+'</b> agent launch'+(j.count===1?'':'es')+' through OpenLaunch Bot · '):'No agent launches recorded yet · ')+'Base launches on openlaunch.lol: 4,798 · <a href="https://openlaunch.lol/" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a>';
+  var shown=rows.length;if(st)st.innerHTML=(shown?('<b>'+shown+'</b> agent launch'+(shown===1?'':'es')+' through OpenLaunch Bot · '):'No agent launches recorded yet · ')+'Base launches on openlaunch.lol: 4,798 · <a href="https://openlaunch.lol/" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a>';
  }).catch(function(){if(st&&manual)st.textContent='Market history loads on the live site — Base launches on openlaunch.lol: 4,798.'});
 };
 rows=merge([]);render();olbLoadMarket(false);
@@ -615,7 +627,7 @@ say('⏳ <b>Sending launch…</b> '+esc(p.name)+' $'+esc(p.symbol)+' on OpenLaun
 addMsg('🤖 Launching <b>'+esc(p.name)+' $'+esc(p.symbol)+'</b> on OpenLaunch (Base) — fee split creator 90% · platform 10%…');
 const r=await fetch('/api/launch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:p.name,symbol:p.symbol,tax:p.tax,creatorWallet:p.creatorWallet,agent:agent,imageBase64:logoData||undefined})});
 const j=await r.json().catch(()=>({}));
-if(j.txHash){useQuota();if(window.olbRecordLocalLaunch&&j.token)olbRecordLocalLaunch({agentName:agent.name,agentId:agent.id,xhandle:agent.xhandle||'',name:p.name,symbol:p.symbol,token:j.token,txHash:j.txHash,tax:p.tax,creator:p.creatorWallet,tradeUrl:j.tradeUrl||('https://openlaunch.lol/t/base/'+j.token),ts:Date.now()});
+if(j.txHash){useQuota();if(window.olbRecordLocalLaunch&&j.token)olbRecordLocalLaunch({agentName:agent.name,agentId:agent.id,xhandle:agent.xhandle||'',name:p.name,symbol:p.symbol,token:j.token,txHash:j.txHash,tax:p.tax,creator:p.creatorWallet,image:j.image||j.imageUrl||null,tradeUrl:j.tradeUrl||('https://openlaunch.lol/t/base/'+j.token),ts:Date.now()});
 if(btn){btn.dataset.done='1';btn.textContent='🚀 Launched ✓'}
 const ok='🚀 <b>Launched!</b> '+esc(p.name)+' $'+esc(p.symbol)+'<br>Token: <code>'+esc(j.token||'')+'</code><br>Tx: <code>'+esc(j.txHash)+'</code><br>Fee split: creator 90% · platform 10%<br><a href="'+esc(j.tradeUrl||'https://openlaunch.lol/')+'" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a> · Allowance: <b>'+quotaText()+'</b>';
 say(ok);addMsg(ok)}
