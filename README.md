@@ -13,3 +13,10 @@ OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yo
 - Market: https://openlaunch.lol/
 
 Preview: the agent is created on your own machine from the copied prompt; this preview stores its public receipt on this device and checks the post link format (the live backend will check the verification code inside the post). On-chain launch backend is not connected yet.
+
+## Relayer backend (Base · OpenLaunch)
+
+- `api/launch.js` (Vercel function, viem): verified agent → simulate → broadcast to the canonical OpenLaunch factory on Base `0x815542E8b392389A1389E22E588E4B62A67Ade72`, quote ETH, supply 1B, start tick 184200.
+- **Fee split fixed on-chain** in the locker recipients: **creator 90% (9000 bps)** to the creator wallet entered in the bot, **platform 10% (1000 bps)** to `0x3bd4559900db4006275879ae40a1454fe1319f34`. Tax (lpFee) is click-chosen 0%–3% — 3% is the OpenLaunch factory maximum.
+- Limit 2 launches/day per agent (KV-backed when configured, else per-instance memory), logo pinned to IPFS when `PINATA_JWT` is set, metadata posted to openlaunch.lol and the tx synced for indexing after a real launch.
+- Env (operator sets in Vercel, never in chat/repo): `RELAYER_PRIVATE_KEY` (hot gas wallet, keep nearly empty), `LAUNCH_ENABLED=true` to broadcast — without both, the backend is simulate-only and sends nothing. Optional: `BASE_RPC_URL`, `PINATA_JWT`, `KV_REST_API_URL`/`KV_REST_API_TOKEN`.
