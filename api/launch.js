@@ -14,6 +14,7 @@ import { createPublicClient, createWalletClient, fallback, http, isAddress, pars
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { randomBytes } from 'node:crypto';
+import { recordLaunch } from './_market.js';
 
 const FACTORY = '0x815542E8b392389A1389E22E588E4B62A67Ade72';
 const PLATFORM_WALLET = '0x3bd4559900db4006275879ae40a1454fe1319f34';
@@ -213,6 +214,11 @@ export default async function handler(req, res) {
     } catch {}
     // Index on openlaunch.lol right away; failure never fails the launch.
     fetch(`https://openlaunch.lol/api/launch/sync?chain=base&tx=${txHash}`, { method: 'POST' }).catch(() => {});
+    // Market history: agent name + token + Trade on OpenLaunch link.
+    try {
+      await recordLaunch({ agentName: agent.name, agentId: agent.id, xhandle: agent.xhandle || '',
+        name, symbol, token, txHash, tax, creator, image: imageUrl || null });
+    } catch { /* recording never fails a launch */ }
     return res.status(200).json({ simulated: false, txHash, token, tokenId, feeSplit,
       remainingToday: Math.max(0, DAILY_LIMIT - await usedToday(agent.id)), dailyLimit: DAILY_LIMIT,
       tradeUrl: token ? `https://openlaunch.lol/t/base/${token}` : 'https://openlaunch.lol/',
