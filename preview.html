@@ -225,7 +225,7 @@ window._olbLoadIDB=function(cb){try{var req=indexedDB.open('olb',1);req.onupgrad
 <div class="grid">
 <div class="card"><h3>🤖 Copy our prompt</h3><p>One prompt, provided by us. Paste it into <b>your other bot</b> — chat or terminal. It asks your agent name there and gives you one line to bring back here.</p></div>
 <div class="card"><h3>𝕏 Post on X, verify here</h3><p>Paste your bot's <b>one line</b> here, share the verification post on <b>X</b>, paste the post link back — launch unlocks and your <b>Agent menu</b> appears.</p></div>
-<div class="card"><h3>Two launches daily</h3><p>Each verified agent may launch up to <b>two tokens per day</b>. Your daily allowance refreshes automatically.</p></div></div>
+<div class="card"><h3>Two launches daily</h3><p>Each X account may launch up to <b>two tokens per day</b> — locked server-side per X account, so logging out or creating a new agent does not reset it.</p></div></div>
 <div class="card"><h3>💬 Launch by chat</h3><p>Type one message: <b>Launch Moon Cat $MOON</b> — pick your trading fee (0%, 1% or 3%) by clicking, then confirm.</p></div>
 <div class="card"><h3>🔵 Base only</h3><p>Every launch goes to Base — one chain, no confusion.</p></div>
 <div class="card"><h3>90 / 10 fee split</h3><p>Choose a trading fee of 0%, 1% or 3% — what traders pay on each buy and sell, with 0% platform fee. It is split on-chain at launch: <b>creator 90%</b> to your wallet, <b>platform 10%</b> to OpenLaunch Bot. OpenLaunch itself takes nothing.</p></div>
@@ -251,7 +251,7 @@ window._olbLoadIDB=function(cb){try{var req=indexedDB.open('olb',1);req.onupgrad
 2) Create my agent identity in your runtime (reuse it if one already exists — never create a second one). Keep any private key with me, never show or send it.
 3) Reply with exactly one line in this format so the OpenLaunch Bot website can read it:
 OLB-AGENT agent="My Agent Name" id=OLB-XXXXXX code=OLB-XXXXXX
-Replace the name, id and code with mine. I will post the verification on X myself and paste the post link on the website. Do not launch anything yet. Limit: 2 launches per day, Base only. Launching is free — I pay no gas fee.</textarea>
+Replace the name, id and code with mine. I will post the verification on X myself and paste the post link on the website. Do not launch anything yet. Limit: 2 launches per day per X account (logout or a new agent does not reset it), Base only. Launching is free — I pay no gas fee.</textarea>
 <button type="button" id="copyPromptBtn" class="btn bigcopy" onclick="copyPrompt(this)">Copy prompt</button>
 <p id="promptstate" aria-live="polite" style="color:#8fb4f5">Paste it into your other bot (chat or terminal), create your agent there, then bring its one line back to step 2. If the button is blocked here, click the prompt, press Ctrl+A then Ctrl+C.</p>
 <script>
@@ -515,7 +515,7 @@ rows=merge([]);render();olbLoadMarket(false);
 <p><b>Step 1 — Copy our prompt:</b> in the Bot tab, tap <b>Copy prompt</b> and paste it into your other bot (chat or terminal).</p>
 <p><b>Step 2 — Create your agent there:</b> your bot asks your agent name and purpose and creates your agent for free.</p>
 <p><b>Step 3 — Post on X to verify here:</b> paste your bot's one line — <code>OLB-AGENT agent="…" id=OLB-… code=OLB-…</code> — in step 2 of the Bot tab, tap <b>𝕏 Share on X</b> to post the verification, then paste your X post link and tap <b>Verify X post</b>. On success, launch unlocks and the <b>Agent menu</b> appears with your agent name.</p>
-<p><b>Daily allowance:</b> each verified agent may launch up to <b>two tokens per day</b>. The allowance refreshes daily.</p>
+<p><b>Daily allowance:</b> each X account may launch up to <b>two tokens per day</b>, locked per X account — logout or a new agent does not reset it. The allowance refreshes daily (UTC).</p>
 <p><b>Creator wallet:</b> after unlocking, enter any Base wallet you choose manually. Double-check it: creator fees go to this wallet.</p>
 <p><b>Trading fee:</b> 0%, 1% or 3% — choose what traders pay on each buy and sell. <b>0% platform fee.</b></p>
 <p><b>Cost:</b> creating your agent and launching are <b>free</b> — you pay <b>no gas fee</b>. Our relayer pays the Base gas for your launch.</p>
@@ -526,7 +526,7 @@ rows=merge([]);render();olbLoadMarket(false);
 <div class="card"><h3>Do I need to log in with X here?</h3><p>No X login and nothing to connect on this site.</p></div>
 <div class="card"><h3>What do I paste here?</h3><p>One line from your bot — <code>OLB-AGENT agent="…" id=OLB-… code=OLB-…</code> — then the link to your verification post on X. No private key, ever.</p></div>
 <div class="card"><h3>When can I launch?</h3><p>After you post on X and paste the post link here and verification succeeds. Until then, launch stays locked — and your Agent menu appears once you are verified.</p></div>
-<div class="card"><h3>How many launches per day?</h3><p>Each verified agent may launch up to <b>two tokens per day</b>, refreshing daily. In this preview the result and usage are stored on this device; the live service will enforce it per agent.</p></div>
+<div class="card"><h3>How many launches per day?</h3><p>Each verified agent may launch up to <b>two tokens per day</b>, refreshing daily. In this preview the result and usage are stored on this device; the live service locks it per X account — logout or a new agent does not reset it.</p></div>
 <div class="card"><h3>Can the creator wallet be any wallet?</h3><p>Yes. After unlocking, paste any valid Base wallet you choose as creator / fee recipient.</p></div>
 <div class="card"><h3>What trading fee can I choose?</h3><p><b>0%, 1% or 3%</b> — choose what traders pay on each buy and sell, with <b>0% platform fee</b>. Just click it in the bot. The default is 1%. The fee is split on-chain: <b>creator 90% · OpenLaunch Bot platform 10%</b>.</p></div>
 <div class="card"><h3>Do I pay gas to launch?</h3><p>No. Launching is <b>free</b> — you pay <b>no gas fee</b> and need no ETH in your wallet to launch. Our relayer covers the Base gas.</p></div>
@@ -543,11 +543,11 @@ function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle
 let chain='Base',tax='1%',agent=null,pendingAgent=null;
 const DAILY_LIMIT=2;
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function quotaKey(){return 'olb-quota-'+new Date().toLocaleDateString('en-CA')+'-'+(agent?agent.id:'none')}
+function quotaOwner(){return agent&&agent.xhandle?String(agent.xhandle).replace(/^@/,'').toLowerCase():(agent?agent.id:'none')} function quotaKey(){return 'olb-quota-x-'+new Date().toISOString().slice(0,10)+'-'+quotaOwner()} function syncQuota(){if(!agent||!agent.xhandle)return;fetch('/api/quota?x='+encodeURIComponent(agent.xhandle)+'&agent='+encodeURIComponent(agent.id)).then(function(r){return r.json()}).then(function(j){if(j&&j.configured&&typeof j.used==='number'){var used=Math.max(quotaUsed(),j.used);try{localStorage.setItem(quotaKey(),String(used))}catch(e){window._olbKey=quotaKey();window._olbUsed=used}showQuota()}}).catch(function(){})}
 function quotaUsed(){try{return parseInt(localStorage.getItem(quotaKey())||'0',10)||0}catch(e){return window._olbKey===quotaKey()?(window._olbUsed||0):0}}
 function quotaLeft(){return Math.max(0,DAILY_LIMIT-quotaUsed())}
-function quotaText(){return quotaLeft()+' of '+DAILY_LIMIT+' launches remaining today'+(agent?(' for agent '+agent.name+' ('+agent.id+')'):'')}
-function showQuota(){const q=document.getElementById('quotastate');if(q)q.textContent='Daily allowance: '+quotaText()+'. Refreshes tomorrow.'}
+function quotaText(){return quotaLeft()+' of '+DAILY_LIMIT+' launches remaining today'+(agent&&agent.xhandle?(' for '+agent.xhandle):'')}
+function showQuota(){const q=document.getElementById('quotastate');if(q)q.textContent='Daily allowance: '+quotaText()+'. Locked per X account — logout or a new agent does not reset it. Refreshes tomorrow (UTC).';if(agent&&agent.xhandle&&window._olbQuotaSynced!==quotaKey()){window._olbQuotaSynced=quotaKey();syncQuota()}}
 function useQuota(){const used=quotaUsed()+1;try{localStorage.setItem(quotaKey(),String(used))}catch(e){window._olbKey=quotaKey();window._olbUsed=used}showQuota()}
 function chips(el,items,get,set){[...el.children].forEach(b=>{const v=b.textContent.trim();b.onclick=()=>{set(v);[...el.children].forEach(c=>{const on=c.textContent.trim()===v;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false')})}})}
 chips(document.getElementById('fees'),['0%','1%','3%'],()=>tax,v=>tax=v);
@@ -589,7 +589,7 @@ function verifyXPostBottom(){
  const base=pendingAgent||window._olbPending||agent;
  agent={name:base.name,id:base.id,code:base.code||base.id,xhandle:post.handle||base.xhandle||'',xpost:post.url,verified:true};pendingAgent=null;window._olbPending=null;
  saveAgent();renderAgent();
- addMsg('✓ <b>X verification succeeded</b> for agent <b>'+esc(agent.name)+'</b>. <b>Launch unlocked</b> — your <b>🤖 '+esc(agent.name)+'</b> Agent menu is up top. Daily allowance: <b>'+quotaText()+'</b>. Enter your creator wallet, then send your launch message 👇');
+ addMsg('✓ <b>X verification succeeded</b> for agent <b>'+esc(agent.name)+'</b>. <b>Launch unlocked</b> — your <b>🤖 '+esc(agent.name)+'</b> Agent menu is up top. Daily allowance: <b>'+quotaText()+'</b> (locked per X account — logout or a new agent does not reset it). Enter your creator wallet, then send your launch message 👇');
  document.getElementById('creatorWallet').focus()}
 function resetAgent(){agent=null;pendingAgent=null;window._olbAgentVerified=null;window._olbPending=null;document.getElementById('xverify').style.display='none';document.getElementById('xposturl').value='';if(window._olbClearPersist)window._olbClearPersist()
  document.getElementById('verifiedLine').value='';renderAgent()}
@@ -601,7 +601,7 @@ let logoData='';
 function logoPrev(e){const f=e.target.files[0];document.getElementById('logoname').textContent=f?('Logo ready: '+f.name):'';logoData='';if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=500;const x=c.getContext('2d');const sc=Math.max(500/img.width,500/img.height);x.drawImage(img,(500-img.width*sc)/2,(500-img.height*sc)/2,img.width*sc,img.height*sc);logoData=c.toDataURL('image/png')};img.src=URL.createObjectURL(f)}
 function send(){const raw=document.getElementById('cmd').value.trim();if(!raw)return;addMsg(esc(raw),true);
 if((!agent||!agent.verified)&&window._olbAgentVerified)agent=window._olbAgentVerified;if(!agent||!agent.verified){addMsg('🔒 Launch locked — copy the prompt into your other bot, paste its one line in step 2, then post on X and paste the post link in step 3.');return}
-if(quotaLeft()<=0){addMsg('🚫 Daily limit reached — agent <b>'+esc(agent.name)+'</b> has used both launches for today. Your allowance refreshes tomorrow.');return}
+if(quotaLeft()<=0){addMsg('🚫 Daily limit reached — <b>'+esc(agent.xhandle||agent.name)+'</b> has used both launches for today. Logout or a new agent does not reset it — your allowance refreshes tomorrow (UTC).');return}
 const wallet=creatorWallet();if(!wallet){addMsg('Enter a valid creator wallet first — any Base wallet you choose (0x…).');document.getElementById('creatorWallet').focus();return}
 const m=raw.match(/launch\s+(.+?)\s+\$([A-Za-z0-9]{2,10})/i);
 if(!m){addMsg('Try: <b>Launch Moon Cat $MOON</b>');return}
@@ -623,14 +623,14 @@ const say=h=>{if(st){st.innerHTML=h;st.scrollIntoView({behavior:'smooth',block:'
 try{
 if((!agent||!agent.verified)&&window._olbAgentVerified)agent=window._olbAgentVerified;
 if(!agent||!agent.verified){say('🔒 Launch locked — verify with an X post first (steps 2–3).');addMsg('🔒 Launch locked — verify with an X post first (steps 2–3).');return}
-if(quotaLeft()<=0){say('🚫 Daily limit reached — agent <b>'+esc(agent.name)+'</b> has used both launches for today. Your allowance refreshes tomorrow.');addMsg('🚫 Daily limit reached — agent <b>'+esc(agent.name)+'</b> has used both launches for today. Your allowance refreshes tomorrow.');return}
+if(quotaLeft()<=0){say('🚫 Daily limit reached — <b>'+esc(agent.xhandle||agent.name)+'</b> has used both launches for today. Logout or a new agent does not reset it — your allowance refreshes tomorrow (UTC).');addMsg('🚫 Daily limit reached — <b>'+esc(agent.xhandle||agent.name)+'</b> has used both launches for today. Logout or a new agent does not reset it — your allowance refreshes tomorrow (UTC).');return}
 const p=window._olbPendingLaunch;if(!p){say('Send your launch message first: <b>Launch Moon Cat $MOON</b>');addMsg('Send your launch message first: <b>Launch Moon Cat $MOON</b>');return}
 if(btn){btn.disabled=true;btn.textContent='⏳ Launching…'}
 say('⏳ <b>Sending launch…</b> '+esc(p.name)+' $'+esc(p.symbol)+' on OpenLaunch (Base). This can take up to a minute — do not close this page or tap again.');
 addMsg('🤖 Launching <b>'+esc(p.name)+' $'+esc(p.symbol)+'</b> on OpenLaunch (Base) — fee split creator 90% · platform 10%…');
 const r=await fetch('/api/launch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:p.name,symbol:p.symbol,tax:p.tax,creatorWallet:p.creatorWallet,agent:agent,imageBase64:logoData||undefined})});
 const j=await r.json().catch(()=>({}));
-if(j.txHash){useQuota();if(window.olbRecordLocalLaunch&&j.token)olbRecordLocalLaunch({agentName:agent.name,agentId:agent.id,xhandle:agent.xhandle||'',name:p.name,symbol:p.symbol,token:j.token,txHash:j.txHash,tax:p.tax,creator:p.creatorWallet,image:j.image||j.imageUrl||null,tradeUrl:j.tradeUrl||('https://openlaunch.lol/t/base/'+j.token),ts:Date.now()});
+if(j.txHash){if(typeof j.remainingToday==='number'){var _u=Math.max(0,DAILY_LIMIT-j.remainingToday);try{localStorage.setItem(quotaKey(),String(_u))}catch(e){window._olbKey=quotaKey();window._olbUsed=_u}showQuota()}else useQuota();if(window.olbRecordLocalLaunch&&j.token)olbRecordLocalLaunch({agentName:agent.name,agentId:agent.id,xhandle:agent.xhandle||'',name:p.name,symbol:p.symbol,token:j.token,txHash:j.txHash,tax:p.tax,creator:p.creatorWallet,image:j.image||j.imageUrl||null,tradeUrl:j.tradeUrl||('https://openlaunch.lol/t/base/'+j.token),ts:Date.now()});
 if(btn){btn.dataset.done='1';btn.textContent='🚀 Launched ✓'}
 const ok='🚀 <b>Launched!</b> '+esc(p.name)+' $'+esc(p.symbol)+'<br>Token: <code>'+esc(j.token||'')+'</code><br>Tx: <code>'+esc(j.txHash)+'</code><br>Fee split: creator 90% · platform 10%<br><a href="'+esc(j.tradeUrl||'https://openlaunch.lol/')+'" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a> · Allowance: <b>'+quotaText()+'</b>';
 say(ok);addMsg(ok)}
