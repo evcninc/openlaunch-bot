@@ -79,17 +79,22 @@ async function resolveTokenImage(token) {
   }
 }
 
-async function volume24h(token) {
+// Real DexScreener stats: 24h volume summed across the token's Base pairs,
+// market cap from its largest pair. Nulls when no indexer reports the token.
+async function tokenStats(token) {
   try {
     const r = await fetch('https://api.dexscreener.com/tokens/v1/base/' + token,
       { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) return null;
+    if (!r.ok) return { volume24h: null, marketCap: null };
     const pairs = await r.json().catch(() => []);
     const mine = (Array.isArray(pairs) ? pairs : [])
       .filter(p => p.baseToken && String(p.baseToken.address).toLowerCase() === String(token).toLowerCase());
-    if (!mine.length) return null;
-    return mine.reduce((s, p) => s + Number((p.volume || {}).h24 || 0), 0);
-  } catch { return null; }
+    if (!mine.length) return { volume24h: null, marketCap: null };
+    return {
+      volume24h: mine.reduce((s, p) => s + Number((p.volume || {}).h24 || 0), 0),
+      marketCap: Math.max(...mine.map(p => Number(p.marketCap || p.fdv || 0))) || null,
+    };
+  } catch { return { volume24h: null, marketCap: null }; }
 }
 
 export default async function handler(req, res) {
@@ -117,11 +122,11 @@ export default async function handler(req, res) {
         imageLookups += 1;
         image = await resolveTokenImage(launch.token);
       }
-      return { ...launch, image, volume24h: await volume24h(launch.token) };
+      return { ...launch, image, ...(await tokenStats(launch.token)) };
     }));
     const featured = await Promise.all(FEATURED_TOP
       .filter(f => !enriched.some(l => String(l.token).toLowerCase() === f.token.toLowerCase()))
-      .map(async f => ({ ...f, volume24h: await volume24h(f.token) })));
+      .map(async f => ({ ...f, ...(await tokenStats(f.token)) })));
     const top = [...enriched, ...featured].sort((a, b) => (b.volume24h ?? -1) - (a.volume24h ?? -1)).slice(0, 10);
     res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=120');
     return res.status(200).json({ configured, count: enriched.length, launches: enriched, featured, top });
