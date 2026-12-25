@@ -14,24 +14,31 @@ a{color:#8fc0ff;text-decoration:none}a:hover{color:#c4dcff;text-decoration:under
 header{position:sticky;top:0;z-index:50;background:rgba(2,10,44,.78);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);padding:11px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 12px 40px rgba(0,0,0,.38)}
 .brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
 .brand img{width:40px;height:40px;border-radius:12px;box-shadow:0 0 0 1px var(--line2),0 6px 22px rgba(37,99,235,.55)}
-nav{display:flex;gap:3px;flex-wrap:wrap;overflow:visible;flex:1;padding:3px}#nav-token{display:inline-flex!important;align-items:center;border-color:rgba(251,191,36,.65);color:#fde68a;background:rgba(251,191,36,.12)}nav::-webkit-scrollbar{display:none}
-nav button,nav a{background:none;border:1px solid transparent;color:var(--mut);padding:8px 14px;border-radius:99px;cursor:pointer;font-weight:700;font-size:14.5px;white-space:nowrap;text-decoration:none;transition:all .18s}
-nav button:hover,nav a:hover{color:#fff;background:rgba(37,99,235,.16);text-decoration:none}
-nav button.on,nav a.on{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-color:rgba(147,197,253,.5);box-shadow:0 6px 20px rgba(37,99,235,.5),inset 0 1px 0 rgba(255,255,255,.28)}
+nav{display:flex;gap:2px;flex-wrap:wrap;overflow:visible;flex:1;padding:4px;background:rgba(4,16,66,.55);border:1px solid rgba(96,150,255,.2);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.3)}#nav-token{display:inline-flex!important;align-items:center;border-color:rgba(251,191,36,.65);color:#fde68a;background:rgba(251,191,36,.12)}nav::-webkit-scrollbar{display:none}
+nav button,nav a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;background:none;border:1px solid transparent;color:var(--mut);padding:0 15px;border-radius:12px;cursor:pointer;font:inherit;font-weight:650;font-size:14.5px;letter-spacing:-.01em;white-space:nowrap;text-decoration:none;transition:background .18s,color .18s,border-color .18s,box-shadow .18s}
+nav button:hover,nav a:hover{color:#fff;background:rgba(59,130,246,.16);border-color:rgba(96,150,255,.25);text-decoration:none}
+nav button.on,nav a.on{background:linear-gradient(180deg,#3b82f6,#1e50c8);color:#fff;border-color:rgba(191,219,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.25),0 8px 20px -6px rgba(37,99,235,.75)}
 /* status bar */
 .statusbar{display:flex;gap:10px 26px;flex-wrap:wrap;justify-content:center;padding:9px 18px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--dim);background:rgba(3,12,52,.55);border-bottom:1px solid rgba(96,150,255,.14)}
 .statusbar b{color:#cfe2ff;font-weight:700}.statusbar .live{color:var(--green)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);margin-right:7px;animation:pulse 2s infinite;vertical-align:1px}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-/* buttons */
-.btn{background:linear-gradient(135deg,#2f74ff,#1d4ed8);color:#fff;border:1px solid rgba(147,197,253,.55);padding:12px 22px;border-radius:99px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 10px 28px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .16s,box-shadow .16s,background .16s}
-.btn:hover{background:linear-gradient(135deg,#4a8bff,#2563eb);transform:translateY(-1px);box-shadow:0 14px 34px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.3);text-decoration:none}
-.btn:active{transform:scale(.98)}
-.btn.ghost{background:rgba(10,32,104,.55);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(8px)}
-.btn.ghost:hover{background:rgba(21,64,175,.6)}
-.btn.logout{background:rgba(80,10,26,.6);border:1px solid rgba(251,113,133,.6);color:#fecdd3;box-shadow:none}
-.btn.logout:hover{background:rgba(120,16,40,.75);color:#fff}
-#agentBtn{white-space:nowrap}
+/* buttons — one professional system for every control */
+button,input,textarea,select{font:inherit}
+button{-webkit-tap-highlight-color:transparent}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:14px;background:linear-gradient(180deg,#4a8bff 0%,#2563eb 52%,#1d4ed8 100%);color:#fff;border:1px solid rgba(191,219,255,.6);font-weight:750;font-size:15px;letter-spacing:-.01em;line-height:1.2;text-align:center;cursor:pointer;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.28),0 12px 26px -10px rgba(37,99,235,.8),0 2px 6px rgba(0,0,0,.35);transition:transform .16s,box-shadow .16s,filter .16s,background .16s,border-color .16s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);transition:transform .55s ease;pointer-events:none}
+.btn:hover{filter:brightness(1.09);transform:translateY(-1px);text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.28),0 16px 32px -10px rgba(37,99,235,.9),0 3px 8px rgba(0,0,0,.35)}
+.btn:hover::after{transform:translateX(120%)}
+.btn:active{transform:translateY(0) scale(.985);filter:brightness(.97);box-shadow:inset 0 2px 8px rgba(0,0,0,.35),0 6px 16px -8px rgba(37,99,235,.8)}
+.btn:focus-visible,nav a:focus-visible,nav button:focus-visible,.chip:focus-visible,.seg button:focus-visible,summary:focus-visible{outline:3px solid rgba(34,211,238,.85);outline-offset:2px}
+.btn:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;filter:saturate(.5)}
+.btn.ghost{background:linear-gradient(180deg,rgba(30,64,175,.5),rgba(10,32,104,.55));border:1px solid rgba(96,150,255,.45);color:#dbeafe;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px -12px rgba(0,0,0,.7);backdrop-filter:blur(8px)}
+.btn.ghost:hover{background:linear-gradient(180deg,rgba(37,84,214,.6),rgba(16,48,140,.6));border-color:rgba(147,197,253,.75);color:#fff}
+.btn.logout{background:linear-gradient(180deg,rgba(127,29,58,.55),rgba(80,10,26,.6));border:1px solid rgba(251,113,133,.55);color:#fecdd3;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -12px rgba(0,0,0,.7)}
+.btn.logout:hover{background:linear-gradient(180deg,rgba(159,18,57,.65),rgba(120,16,40,.7));border-color:rgba(253,164,175,.8);color:#fff}
+#agentBtn{white-space:nowrap;min-height:44px;padding:0 20px;border-radius:13px}
+td .btn{min-height:40px;font-size:14px;border-radius:11px}
 /* layout */
 main{max-width:1140px;margin:auto;padding:34px 20px 84px}
 .page{display:none}.page.on,.page:target{display:block;animation:rise .45s cubic-bezier(.2,.8,.25,1)}
@@ -50,7 +57,7 @@ main:has(.page:target) .page.on:not(:target){display:none}
 .lid{position:absolute;left:34.5%;top:37.5%;width:31%;height:18%;background:#02134d;border-radius:99px;transform:scaleY(0);transform-origin:top;animation:blink 4.2s infinite}
 @keyframes blink{0%,92%,100%{transform:scaleY(0)}95%,97%{transform:scaleY(1)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@media(prefers-reduced-motion:reduce){.robot,.lid,.eye-bg,.dot{animation:none}.page.on,.page:target{animation:none}}
+@media(prefers-reduced-motion:reduce){.robot,.lid,.eye-bg,.dot{animation:none}.page.on,.page:target{animation:none}.btn,.chip,nav a{transition:none}.btn::after{display:none}}
 h1{font-size:clamp(40px,6.4vw,72px);margin:20px 0 12px;line-height:1.0;letter-spacing:-.035em;font-weight:900}
 .hero h1{grid-column:1}
 .grad{background:linear-gradient(92deg,#fff 5%,#6cb6ff 48%,#22d3ee 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -72,12 +79,25 @@ label{font-weight:800;display:block;margin:26px 0 9px;font-size:15.5px;letter-sp
 input,select{width:100%;background:rgba(3,13,54,.85);border:1px solid var(--line2);color:#fff;border-radius:14px;padding:14px 16px;font-size:15.5px;transition:border-color .16s,box-shadow .16s}
 input::placeholder{color:#5f7db3}
 input:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{padding:10px 12px;color:var(--mut);cursor:pointer}
+input[type=file]::file-selector-button{margin-right:14px;min-height:40px;padding:0 18px;border-radius:11px;border:1px solid rgba(147,197,253,.55);background:linear-gradient(180deg,#3b82f6,#1e50c8);color:#fff;font:inherit;font-weight:750;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(37,99,235,.8);transition:filter .16s}
+input[type=file]::file-selector-button:hover{filter:brightness(1.12)}
 input:focus,textarea:focus,select:focus{outline:none;border-color:#6cb6ff;box-shadow:0 0 0 3px rgba(59,130,246,.32),0 0 24px rgba(37,99,235,.28)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.chip{background:rgba(10,32,104,.6);border:1px solid var(--line2);color:#cfe4ff;padding:10px 19px;border-radius:99px;cursor:pointer;font-weight:800;font-size:14.5px;transition:all .16s}
-.chip:hover{border-color:#6cb6ff;color:#fff;transform:translateY(-1px)}
-.chip.on{background:linear-gradient(135deg,#2f74ff,#1d4ed8);color:#fff;border-color:rgba(147,197,253,.6);box-shadow:0 8px 24px rgba(37,99,235,.5)}
+/* selector chips — tax + market tabs */
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.chip{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 22px;border-radius:13px;background:linear-gradient(180deg,rgba(21,48,140,.55),rgba(6,20,74,.7));border:1px solid rgba(96,150,255,.4);color:#cfe4ff;cursor:pointer;font-weight:750;font-size:15px;letter-spacing:-.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 20px -12px rgba(0,0,0,.8);transition:transform .16s,background .16s,border-color .16s,color .16s,box-shadow .16s}
+.chip:hover{border-color:rgba(147,197,253,.85);color:#fff;transform:translateY(-1px);background:linear-gradient(180deg,rgba(30,64,175,.65),rgba(10,32,104,.75))}
+.chip:active{transform:scale(.97)}
+.chip.on{background:linear-gradient(180deg,#4a8bff 0%,#2563eb 55%,#1d4ed8 100%);color:#fff;border-color:rgba(191,219,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.28),0 12px 26px -10px rgba(37,99,235,.85),0 0 0 3px rgba(59,130,246,.25)}
+#fees{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:560px}
+#fees .chip{flex-direction:column;gap:2px;min-height:68px;padding:12px 10px;border-radius:16px;font-size:21px;font-weight:850}
+#fees .chip::after{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+#fees .chip:nth-child(1)::after{content:"No tax"}
+#fees .chip:nth-child(2)::after{content:"Standard"}
+#fees .chip:nth-child(3)::after{content:"Max"}
+#fees .chip.on::before{content:"✓";position:absolute;top:8px;right:11px;font-size:13px;font-weight:900;color:#bfdbfe}
+@media(max-width:560px){#fees{gap:8px}#fees .chip{min-height:62px;font-size:19px}}
 textarea{width:100%;background:rgba(2,8,36,.9);border:1px solid var(--line);color:#bfe0ff;border-radius:14px;padding:16px;font-size:13.5px;line-height:1.7;font-family:var(--mono);resize:vertical;box-shadow:inset 0 2px 14px rgba(0,0,0,.45)}
 code{background:rgba(21,64,175,.55);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-family:var(--mono);font-size:.92em;color:#cfe6ff}
 /* chat / terminal */
@@ -88,13 +108,13 @@ code{background:rgba(21,64,175,.55);border:1px solid var(--line);border-radius:8
 .msg b{color:#fff}
 .invite{background:linear-gradient(165deg,rgba(14,42,126,.66),rgba(4,14,58,.85));border:1px solid var(--line2);border-radius:24px;padding:26px;margin:20px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.44)}
 .invite>label:first-child{margin-top:0;font-size:18px}
-.bigcopy{width:100%;padding:16px;font-size:16.5px;margin-top:14px}
+.bigcopy{width:100%;min-height:58px;padding:0 24px;font-size:16.5px;border-radius:16px;margin-top:14px}
 .lock{background:linear-gradient(165deg,rgba(92,64,4,.45),rgba(52,36,2,.55));border:1px solid rgba(251,191,36,.42);color:#ffe9b3;border-radius:14px;padding:13px 17px;line-height:1.6}
 .seg{display:flex;background:rgba(3,13,54,.85);border:1px solid var(--line2);border-radius:16px;padding:5px;gap:5px;margin:14px 0}
-.seg button{flex:1;background:none;border:0;color:var(--mut);padding:13px;border-radius:12px;font-weight:800;cursor:pointer;transition:all .16s}
-.seg button.on{background:linear-gradient(135deg,#2f74ff,#1d4ed8);color:#fff;box-shadow:0 8px 22px rgba(37,99,235,.45)}
+.seg button{flex:1;background:none;border:1px solid transparent;color:var(--mut);min-height:48px;padding:0 14px;border-radius:12px;font-weight:750;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s}
+.seg button:hover{color:#fff}.seg button.on{background:linear-gradient(180deg,#4a8bff,#1d4ed8);color:#fff;border-color:rgba(191,219,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -10px rgba(37,99,235,.85)}
 details{border:1px solid var(--line);border-radius:16px;padding:15px 18px;margin:14px 0;color:var(--mut);background:rgba(6,20,74,.5)}
-details summary{list-style:none;cursor:pointer;font-weight:800;color:#eaf2ff}
+details summary{list-style:none;cursor:pointer;font-weight:750;color:#eaf2ff;border-radius:8px}details summary:hover{color:#fff}
 details p{line-height:1.66;margin-bottom:2px}
 /* agent profile */
 .agentcard{background:linear-gradient(160deg,rgba(16,52,150,.7),rgba(5,18,70,.85));border:1px solid var(--line2);border-radius:20px;padding:20px 22px;margin:14px 0;line-height:1.75;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 20px 50px rgba(0,0,0,.4),0 0 44px rgba(37,99,235,.16)}
@@ -382,7 +402,7 @@ window.verifyXPost=function(){
 <label>4 · Creator wallet (Base) — any wallet you choose</label>
 <input id="creatorWallet" placeholder="0x… paste creator / fee-recipient wallet" autocomplete="off" spellcheck="false" disabled>
 <p id="walletstate" style="color:#8fb4f5">Locked until X verification succeeds — then freely enter any Base wallet as creator.</p>
-<label>5 · Tax — click to choose (0% / 1% / 3%, same as OpenLaunch)</label><div class="chips" id="fees"><button class=\"chip\">0%</button><button class=\"chip on\">1%</button><button class=\"chip\">3%</button></div>
+<label>5 · Tax — click to choose (0% / 1% / 3%, same as OpenLaunch)</label><div class="chips" id="fees" role="group" aria-label="Tax"><button type="button" class="chip" aria-pressed="false">0%</button><button type="button" class="chip on" aria-pressed="true">1%</button><button type="button" class="chip" aria-pressed="false">3%</button></div>
 <label>6 · Token logo (optional)</label><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="logoPrev(event)"><p id="logoname"></p>
 <label>7 · Your launch message</label>
 <div class="row"><input id="cmd" value="Launch Moon Cat $MOON"><button class="btn" style="flex:0 0 auto" onclick="send()">Send</button></div>
@@ -511,7 +531,7 @@ function quotaLeft(){return Math.max(0,DAILY_LIMIT-quotaUsed())}
 function quotaText(){return quotaLeft()+' of '+DAILY_LIMIT+' launches remaining today'+(agent?(' for agent '+agent.name+' ('+agent.id+')'):'')}
 function showQuota(){const q=document.getElementById('quotastate');if(q)q.textContent='Daily allowance: '+quotaText()+'. Refreshes tomorrow.'}
 function useQuota(){const used=quotaUsed()+1;try{localStorage.setItem(quotaKey(),String(used))}catch(e){window._olbKey=quotaKey();window._olbUsed=used}showQuota()}
-function chips(el,items,get,set){[...el.children].forEach(b=>{const v=b.textContent;b.onclick=()=>{set(v);[...el.children].forEach(c=>c.classList.toggle('on',c.textContent===v))}})}
+function chips(el,items,get,set){[...el.children].forEach(b=>{const v=b.textContent.trim();b.onclick=()=>{set(v);[...el.children].forEach(c=>{const on=c.textContent.trim()===v;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false')})}})}
 chips(document.getElementById('fees'),['0%','1%','3%'],()=>tax,v=>tax=v);
 function tab(b){[...b.parentNode.children].forEach(c=>c.classList.remove('on'));b.classList.add('on')}
 function addMsg(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.innerHTML=t;document.getElementById('chat').appendChild(d)}
