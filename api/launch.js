@@ -4,7 +4,8 @@
 //   LAUNCH_ENABLED=true  required before any real broadcast (default simulate)
 //   BASE_RPC_URL         optional custom Base RPC
 //   PINATA_JWT           optional, pin uploaded logo to IPFS
-//   KV_REST_API_URL/KV_REST_API_TOKEN (or UPSTASH_*) optional hard quota store
+//   KV_REST_API_URL/KV_REST_API_TOKEN (or UPSTASH_*) REQUIRED for live
+//     launch: hard quota lock 2/day per X account (fail-closed without)
 //
 // Launch goes to the canonical OpenLaunch factory on Base. Fee split is
 // fixed on-chain in the locker recipients at launch (EL):
@@ -15,10 +16,11 @@ import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { randomBytes } from 'node:crypto';
 import { recordLaunch } from './_market.js';
+import { DAILY_LIMIT, hasKv, normalizeXHandle, quotaState, reserveQuota, releaseQuota } from './_quota.js';
 
 const FACTORY = '0x815542E8b392389A1389E22E588E4B62A67Ade72';
 const PLATFORM_WALLET = '0x3bd4559900db4006275879ae40a1454fe1319f34';
-const CREATOR_BPS = 9000, PLATFORM_BPS = 1000, DAILY_LIMIT = 2;
+const CREATOR_BPS = 9000, PLATFORM_BPS = 1000;
 const START_TICK = 184200; // ~10 ETH FDV at 1B supply (OpenLaunch docs)
 
 const ABI = [{
@@ -59,33 +61,8 @@ async function retry(fn) {
   } throw last;
 }
 
-// Daily quota 2/agent: KV (hard, cross-instance) when configured, else memory.
-const mem = new Map();
-const kvCfg = () => ({ url: String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, ''),
-  token: String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '') });
-async function kvCmd(...args) {
-  const { url, token } = kvCfg();
-  const r = await fetch(url, { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
-    body: JSON.stringify(args), signal: AbortSignal.timeout(10000) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('KV ' + r.status);
-  return j.result;
-}
-const qKey = id => 'olb:quota:' + new Date().toISOString().slice(0, 10) + ':' + id.toLowerCase();
-async function usedToday(id) {
-  if (kvCfg().url && kvCfg().token) { try { return parseInt(await kvCmd('GET', qKey(id)) || '0', 10) || 0; } catch {} }
-  return mem.get(qKey(id)) || 0;
-}
-async function reserve(id) {
-  if (kvCfg().url && kvCfg().token) {
-    try { const n = await kvCmd('INCR', qKey(id)); await kvCmd('EXPIRE', qKey(id), 90000); return n; } catch {}
-  }
-  const n = (mem.get(qKey(id)) || 0) + 1; mem.set(qKey(id), n); return n;
-}
-async function release(id) {
-  if (kvCfg().url && kvCfg().token) { try { await kvCmd('DECR', qKey(id)); return; } catch {} }
-  mem.set(qKey(id), Math.max(0, (mem.get(qKey(id)) || 0) - 1));
-}
+// Daily quota: hard lock 2/day per X ACCOUNT (api/_quota.js) — logout,
+// a new agent, or a new browser with the same X handle still counts.
 
 function parseLogo(d) {
   if (!d) return null;
@@ -134,8 +111,16 @@ export default async function handler(req, res) {
   if (!isAddress(creator)) return res.status(400).json({ message: 'Enter a valid creator wallet (0x…).' });
   const logo = parseLogo(b.imageBase64);
   if (logo?.error) return res.status(400).json({ message: logo.error });
-  const remaining = Math.max(0, DAILY_LIMIT - await usedToday(agent.id));
-  if (remaining <= 0) return res.status(429).json({ message: `Daily limit reached for agent ${agent.name}: max ${DAILY_LIMIT} launches/day. Try again tomorrow (UTC).` });
+  const xhandle = normalizeXHandle(agent.xhandle);
+  if (!xhandle) return res.status(400).json({ message: 'Verify with an X post first — the daily limit is locked per X account. Nothing was sent.' });
+  let quota = { configured: hasKv(), used: null, remaining: null };
+  if (hasKv()) {
+    try { quota = await quotaState(xhandle, agent.id); }
+    catch { return res.status(503).json({ message: 'Quota store unreachable — launch paused so the 2/day per X account limit stays locked. Nothing was sent; try again shortly.' }); }
+    if (quota.remaining <= 0) return res.status(429).json({ remainingToday: 0, dailyLimit: DAILY_LIMIT,
+      message: `Daily limit reached for @${xhandle}: max ${DAILY_LIMIT} launches/day per X account. Logging out or creating a new agent does not reset it. Try again tomorrow (UTC).` });
+  }
+  const remaining = quota.remaining;
 
   const key = String(process.env.RELAYER_PRIVATE_KEY || '').trim();
   const enabled = process.env.LAUNCH_ENABLED === 'true' && !!key;
@@ -143,6 +128,11 @@ export default async function handler(req, res) {
   const caller = account?.address || creator; // simulate from creator if no relayer yet
   const salt = keccak256(toHex(randomBytes(32)));
   const feeSplit = { creatorPercent: 90, platformPercent: 10, platformWallet: PLATFORM_WALLET, creatorWallet: creator };
+
+  if (enabled && !hasKv()) {
+    return res.status(503).json({ remainingToday: null, dailyLimit: DAILY_LIMIT,
+      message: 'Launch paused: the quota store (KV) is not configured yet, so the 2/day per X account limit cannot be locked server-side. Nothing was sent. Operator: add Upstash KV in Vercel Storage, then redeploy.' });
+  }
 
   let imageUrl = '';
   if (logo && enabled) {
@@ -160,7 +150,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({ chain: 'base', launcher: caller, salt, name, symbol,
           description: `Launched by agent ${agent.name} (${agent.id}) via OpenLaunch Bot on Base. Fee split: creator 90% · platform 10%.`,
           ...(imageUrl ? { image_url: imageUrl } : {}),
-          ...(agent.xhandle ? { x_handle: String(agent.xhandle).replace(/^@/, '') } : {}) }),
+          ...(xhandle ? { x_handle: xhandle } : {}) }),
         signal: AbortSignal.timeout(15000) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.uri) metadataURI = j.uri;
@@ -185,7 +175,11 @@ export default async function handler(req, res) {
       message: `Simulation OK on OpenLaunch (Base) — predicted token ${predicted}. Relayer is simulate-only: operator must set RELAYER_PRIVATE_KEY + LAUNCH_ENABLED=true in Vercel env to go live. Nothing was sent. Fee split: creator 90% · platform 10% to ${PLATFORM_WALLET}.` });
   }
 
-  await reserve(agent.id);
+  let reservation;
+  try { reservation = await reserveQuota(xhandle, agent.id); }
+  catch { return res.status(503).json({ message: 'Quota store unreachable — launch paused so the 2/day per X account limit stays locked. Nothing was sent; try again shortly.' }); }
+  if (!reservation.ok) return res.status(429).json({ remainingToday: 0, dailyLimit: DAILY_LIMIT,
+    message: `Daily limit reached for @${xhandle}: max ${DAILY_LIMIT} launches/day per X account. Logging out or creating a new agent does not reset it. Try again tomorrow (UTC).` });
   try {
     const wallet = createWalletClient({ account, chain: base, transport: transport() });
     const nonceBefore = await retry(() => pub.getTransactionCount({ address: account.address })).catch(() => null);
@@ -204,9 +198,9 @@ export default async function handler(req, res) {
         }
       }
     }
-    if (!txHash) { await release(agent.id); return res.status(200).json({ message: 'Launch failed before sending: ' + String(lastError?.shortMessage || lastError?.message || lastError).slice(0, 300) }); }
+    if (!txHash) { await releaseQuota(xhandle, agent.id); return res.status(200).json({ message: 'Launch failed before sending: ' + String(lastError?.shortMessage || lastError?.message || lastError).slice(0, 300) }); }
     const receipt = await pub.waitForTransactionReceipt({ hash: txHash });
-    if (receipt.status !== 'success') { await release(agent.id); return res.status(200).json({ message: 'Launch transaction reverted: ' + txHash }); }
+    if (receipt.status !== 'success') { await releaseQuota(xhandle, agent.id); return res.status(200).json({ message: 'Launch transaction reverted: ' + txHash }); }
     let token = predicted, tokenId = null;
     try {
       const logs = parseEventLogs({ abi: ABI, eventName: 'Launched', logs: receipt.logs });
@@ -216,15 +210,15 @@ export default async function handler(req, res) {
     fetch(`https://openlaunch.lol/api/launch/sync?chain=base&tx=${txHash}`, { method: 'POST' }).catch(() => {});
     // Market history: agent name + token + Trade on OpenLaunch link.
     try {
-      await recordLaunch({ agentName: agent.name, agentId: agent.id, xhandle: agent.xhandle || '',
+      await recordLaunch({ agentName: agent.name, agentId: agent.id, xhandle: '@' + xhandle,
         name, symbol, token, txHash, tax, creator, image: imageUrl || null });
     } catch { /* recording never fails a launch */ }
     return res.status(200).json({ simulated: false, txHash, token, tokenId, feeSplit, image: imageUrl || null,
-      remainingToday: Math.max(0, DAILY_LIMIT - await usedToday(agent.id)), dailyLimit: DAILY_LIMIT,
+      remainingToday: reservation.remaining, dailyLimit: DAILY_LIMIT,
       tradeUrl: token ? `https://openlaunch.lol/t/base/${token}` : 'https://openlaunch.lol/',
       message: `Launched ${name} $${symbol} on OpenLaunch (Base). Fee split: creator 90% · platform 10%.` });
   } catch (e) {
-    await release(agent.id);
+    await releaseQuota(xhandle, agent.id);
     return res.status(200).json({ message: 'Launch error: ' + String(e.shortMessage || e.message || e).slice(0, 300) });
   }
 }
