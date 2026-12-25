@@ -13,6 +13,7 @@ OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yo
 - Base only. Tax 0%–10%, click to choose.
 - Market: https://openlaunch.lol/
 - X: https://x.com/OpenLaunchBot
+- Built by [@nix_Bitcoin](https://x.com/nix_Bitcoin)
 - Token: **OpenLaunch Bot $OLB — Coming Soon**. No contract address has been released yet; beware of imitations.
 
 Preview: the agent is created on your own machine from the copied prompt; this preview stores its public receipt on this device and checks the post link format (the live backend will check the verification code inside the post). On-chain launch backend is not connected yet.
