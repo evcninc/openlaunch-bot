@@ -447,8 +447,8 @@ window.verifyXPost=function(){
 </script>
 
 <section class="page" id="market"><h1>Market</h1>
-<p class="sub" style="margin:0">Tokens launched by verified agents through OpenLaunch Bot on Base — agent, token, and Trade on OpenLaunch. 🔥 Top shows the Top 5 OpenLaunch tokens exactly as <a href="https://openlaunch.lol/?sort=volume" target="_blank" rel="noopener">openlaunch.lol/?sort=volume</a> — all chains, all-time volume, live market cap and holders.</p>
-<div class="chips"><button class="chip on" id="mkt-top" onclick="olbMarketTab('top')">🔥 Top</button><button class="chip" id="mkt-new" onclick="olbMarketTab('new')">🆕 New</button><button class="chip" onclick="olbLoadMarket(true)">↻ Refresh</button></div>
+<p class="sub" style="margin:0">Tokens launched by verified agents through OpenLaunch Bot on Base — agent, token, and Trade on OpenLaunch. 🔥 Top shows the Top 5 OpenLaunch tokens exactly as <a href="https://openlaunch.lol/?sort=volume" target="_blank" rel="noopener">openlaunch.lol/?sort=volume</a> — all chains, all-time volume, live market cap and holders. 🎓 Graduated shows live OpenLaunch tokens at $20,000+ market cap.</p>
+<div class="chips"><button class="chip on" id="mkt-top" onclick="olbMarketTab('top')">🔥 Top</button><button class="chip" id="mkt-graduated" onclick="olbMarketTab('graduated')">🎓 Graduated</button><button class="chip" id="mkt-new" onclick="olbMarketTab('new')">🆕 New</button><button class="chip" onclick="olbLoadMarket(true)">↻ Refresh</button></div>
 <div class="card"><div style="overflow-x:auto"><table>
 <tr><th>Agent</th><th>Token launched</th><th id="volhead">Volume (all-time)</th><th>Market Cap</th><th>Holders</th><th>Trade</th></tr>
 <tbody id="mktrows"><tr><td colspan="6">No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.</td></tr></tbody>
@@ -457,7 +457,7 @@ window.verifyXPost=function(){
 <script>
 (function(){
 var mode='top',rows=[],imageTried={};
-var FEATURED_TOP=[];
+var FEATURED_TOP=[],GRADUATED=[];
 var SEED_LAUNCHES=[{agentName:'fesschecker',agentId:'OLB-21B4C8799A',xhandle:'@FeesChecker_',name:'Fees Checker',symbol:'FS',token:'0x97E8128BB7d5f6303191C4d2793fBb646fe80ff9',tax:3,image:'https://gateway.pinata.cloud/ipfs/bafkreihiffmev324yryhbbgriiaqgdg7efgcxwfaiee6n7zlbwoalb7br4',tradeUrl:'https://openlaunch.lol/t/base/0x97E8128BB7d5f6303191C4d2793fBb646fe80ff9',ts:Date.parse('2026-12-25T15:02:55Z')}];
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function money(v){if(v==null||isNaN(v))return '0';return Number(v).toLocaleString('en-US',{maximumFractionDigits:2})}
@@ -475,13 +475,13 @@ function backfillImages(){rows.filter(function(l){return !imageUrl(l)&&!imageTri
 function render(){
  var tb=document.getElementById('mktrows');if(!tb)return;
  var list=rows.slice();
- var vh=document.getElementById('volhead');if(vh)vh.textContent=mode==='top'?'Volume (all-time)':'Volume 24h';
- if(mode==='top')list=FEATURED_TOP.filter(function(l){return l&&l.featured}).slice(0,5);else list=list.slice(0,50);/* Top = OpenLaunch top 5 only; agent launches (e.g. Fees Checker seed) live in New, never Top */
- if(!list.length){tb.innerHTML='<tr><td colspan="6">'+(mode==='top'?'Loading Top 5 from openlaunch.lol/?sort=volume…':'No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.')+'</td></tr>';return}
+ var vh=document.getElementById('volhead');if(vh)vh.textContent=mode==='new'?'Volume 24h':'Volume (all-time)';
+ if(mode==='top')list=FEATURED_TOP.filter(function(l){return l&&l.featured}).slice(0,5);else if(mode==='graduated')list=GRADUATED.filter(function(l){return l&&l.graduated}).slice(0,20);else list=list.slice(0,50);/* Top/Graduated = live OpenLaunch only; agent launches (e.g. Fees Checker seed) live in New */
+ if(!list.length){tb.innerHTML='<tr><td colspan="6">'+(mode==='top'?'Loading Top 5 from openlaunch.lol/?sort=volume…':mode==='graduated'?'Loading Graduated tokens ($20,000+ market cap) from OpenLaunch…':'No agent launches yet — the first verified agent launch will appear here with its agent name, token, and Trade on OpenLaunch link.')+'</td></tr>';return}
  tb.innerHTML=list.map(function(l,i){
   var trade=l.tradeUrl||('https://openlaunch.lol/t/base/'+l.token);
-  return '<tr><td><div class="agent-cell"><span class="agent-avatar" aria-hidden="true">'+(l.featured?'★':'🤖')+'</span><span class="agent-meta"><b>'+esc(l.agentName||'Agent')+'</b>'+(l.agentId?'<br><code>'+esc(l.agentId)+'</code>':'')+(l.xhandle?'<br><span class="agent-x">'+esc(l.xhandle)+'</span>':'')+'</span></div></td>'
-  +'<td><div class="token-cell">'+tokenLogo(l,mode==='top'?i+1:0)+'<span class="token-meta"><span class="token-title"><b>'+esc(l.name||'Token')+'</b>'+(l.symbol?'<span class="token-symbol">$'+esc(l.symbol)+'</span>':'')+'</span><span class="token-sub"><code>'+esc(String(l.token).slice(0,6)+'…'+String(l.token).slice(-4))+'</code>'+(l.chainLabel?'<span class="fee-pill">'+esc(l.chainLabel)+'</span>':'')+(l.tax!=null?'<span class="fee-pill">fee '+esc(l.tax)+'%</span>':'')+'</span>'+(l.ts?'<span class="token-date">'+esc(when(l.ts))+'</span>':'')+'</span></div></td>'
+  return '<tr><td><div class="agent-cell"><span class="agent-avatar" aria-hidden="true">'+(l.graduated?'🎓':l.featured?'★':'🤖')+'</span><span class="agent-meta"><b>'+esc(l.agentName||'Agent')+'</b>'+(l.agentId?'<br><code>'+esc(l.agentId)+'</code>':'')+(l.xhandle?'<br><span class="agent-x">'+esc(l.xhandle)+'</span>':'')+'</span></div></td>'
+  +'<td><div class="token-cell">'+tokenLogo(l,mode==='new'?0:i+1)+'<span class="token-meta"><span class="token-title"><b>'+esc(l.name||'Token')+'</b>'+(l.symbol?'<span class="token-symbol">$'+esc(l.symbol)+'</span>':'')+'</span><span class="token-sub"><code>'+esc(String(l.token).slice(0,6)+'…'+String(l.token).slice(-4))+'</code>'+(l.chainLabel?'<span class="fee-pill">'+esc(l.chainLabel)+'</span>':'')+(l.tax!=null?'<span class="fee-pill">fee '+esc(l.tax)+'%</span>':'')+'</span>'+(l.ts?'<span class="token-date">'+esc(when(l.ts))+'</span>':'')+'</span></div></td>'
   +'<td class="volume-cell">'+money(l.featured?l.volume:l.volume24h)+'</td>'
   +'<td class="volume-cell">'+(l.marketCap!=null&&!isNaN(l.marketCap)?'$'+money(l.marketCap):'—')+'</td>'
   +'<td class="volume-cell">'+(l.holders!=null&&!isNaN(l.holders)?Number(l.holders).toLocaleString('en-US'):'—')+'</td>'
@@ -489,13 +489,13 @@ function render(){
  }).join('');
   backfillImages();
 }
-window.olbMarketTab=function(m){mode=m;var t=document.getElementById('mkt-top'),n=document.getElementById('mkt-new');if(t)t.classList.toggle('on',m==='top');if(n)n.classList.toggle('on',m==='new');render()};
+window.olbMarketTab=function(m){mode=m;['top','graduated','new'].forEach(function(k){var b=document.getElementById('mkt-'+k);if(b)b.classList.toggle('on',m===k)});render()};
 window.olbRecordLocalLaunch=function(l){var list=localRows().filter(function(x){return String(x.token).toLowerCase()!==String(l.token).toLowerCase()});list.unshift(l);try{localStorage.setItem('olb-market',JSON.stringify(list.slice(0,200)))}catch(e){window._olbMarket=list}rows=merge(rows);render()};
 window.olbLoadMarket=function(manual){
  if(manual){imageTried={}}rows=merge(rows);render();
  var st=document.getElementById('mktstate');
  fetch('/api/market').then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('https://openlaunch-bot.vercel.app/api/market').then(function(r){return r.json()})}).then(function(j){
-  var liveTop=j.topOpenLaunch||j.featured;if(Array.isArray(liveTop)&&liveTop.length)FEATURED_TOP=liveTop.filter(function(l){return l&&l.featured});
+  var liveTop=j.topOpenLaunch||j.featured;if(Array.isArray(liveTop)&&liveTop.length)FEATURED_TOP=liveTop.filter(function(l){return l&&l.featured});if(Array.isArray(j.graduated))GRADUATED=j.graduated.filter(function(l){return l&&l.graduated});
   rows=merge(j.launches||[]);render();
   var shown=rows.length;if(st)st.innerHTML=(shown?('<b>'+shown+'</b> agent launch'+(shown===1?'':'es')+' through OpenLaunch Bot · '):'No agent launches recorded yet · ')+'Base launches on openlaunch.lol: 4,798 · <a href="https://openlaunch.lol/" target="_blank" rel="noopener">Trade on OpenLaunch ↗</a>';
  }).catch(function(){if(st&&manual)st.textContent='Market history loads on the live site — Base launches on openlaunch.lol: 4,798.'});
