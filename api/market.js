@@ -14,6 +14,21 @@ import { listLaunches } from './_market.js';
 
 const ADDRESS = /^0x[a-fA-F0-9]{40}$/;
 
+// Featured in the Top tab only — not an OpenLaunch Bot agent launch, so it
+// is never counted in launches/count and never appears under New.
+const FEATURED_TOP = [{
+  featured: true,
+  agentName: '★ Top token',
+  agentId: 'Featured',
+  xhandle: '@museworldhq',
+  name: 'MuseWorld',
+  symbol: 'MUSEWORLD',
+  token: '0x882c8e35504d58979b1280fe76d6553f717029f8',
+  image: 'https://openlaunch.lol/api/launch/image/t/3d544dbdba651077b857b49607ed6806d8a4d65fb8d1eb3a.webp',
+  tradeUrl: 'https://openlaunch.lol/t/base/0x882c8e35504d58979b1280fe76d6553f717029f8',
+  ts: null,
+}];
+
 function cleanImage(value) {
   let url = String(value || '').trim().replace(/\\\//g, '/');
   if (/^ipfs:\/\//i.test(url)) {
@@ -104,10 +119,13 @@ export default async function handler(req, res) {
       }
       return { ...launch, image, volume24h: await volume24h(launch.token) };
     }));
-    const top = [...enriched].sort((a, b) => (b.volume24h ?? -1) - (a.volume24h ?? -1)).slice(0, 10);
+    const featured = await Promise.all(FEATURED_TOP
+      .filter(f => !enriched.some(l => String(l.token).toLowerCase() === f.token.toLowerCase()))
+      .map(async f => ({ ...f, volume24h: await volume24h(f.token) })));
+    const top = [...enriched, ...featured].sort((a, b) => (b.volume24h ?? -1) - (a.volume24h ?? -1)).slice(0, 10);
     res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=120');
-    return res.status(200).json({ configured, count: enriched.length, launches: enriched, top });
+    return res.status(200).json({ configured, count: enriched.length, launches: enriched, featured, top });
   } catch {
-    return res.status(200).json({ configured: true, count: 0, launches: [], top: [], message: 'Market history is temporarily unavailable.' });
+    return res.status(200).json({ configured: true, count: 0, launches: [], featured: FEATURED_TOP, top: FEATURED_TOP, message: 'Market history is temporarily unavailable.' });
   }
 }
