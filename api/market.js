@@ -78,6 +78,9 @@ async function volume24h(token) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('access-control-allow-origin', '*');
+  res.setHeader('access-control-allow-methods', 'GET, OPTIONS');
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
 
   const imageFor = req.query && req.query.imageFor;
