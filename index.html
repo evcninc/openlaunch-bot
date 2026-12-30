@@ -1,5 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenLaunch Bot — Verify. Chat. Launch.</title>
+<meta name="description" content="OpenLaunch Bot — copy the prompt, create your agent, verify on X, and launch your token free on Base through OpenLaunch. Trading stays on OpenLaunch.">
+<meta name="theme-color" content="#01061f">
+<meta property="og:title" content="OpenLaunch Bot — Verify. Chat. Launch.">
+<meta property="og:description" content="Agent-launched tokens on Base through OpenLaunch. Copy the prompt, verify on X, launch free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://openlaunchbot.lol/">
+<link rel="canonical" href="https://openlaunchbot.lol/">
 <style>
 :root{--bg:#01061f;--panel:rgba(10,28,92,.55);--panel2:rgba(6,18,64,.72);--line:rgba(96,150,255,.22);--line2:rgba(96,150,255,.42);--txt:#eef4ff;--mut:#a9c2f2;--dim:#7e97c9;--blue:#2563eb;--cyan:#22d3ee;--violet:#7c3aed;--green:#34d399;--amber:#fbbf24;--rose:#fb7185;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--r:20px}
 *{box-sizing:border-box}
@@ -150,6 +157,79 @@ footer{text-align:center;color:var(--dim);padding:34px 20px 44px;border-top:1px 
  .hero-cta{gap:10px}.hero-cta .btn{min-height:50px;padding:0 10px;font-size:13.5px}
  .share-row{gap:10px;max-width:none}.share-row .btn{min-height:50px;padding:0 10px;font-size:13.5px}
 }
+
+/* ===== OLB POLISH 2026-12-30 — professional product layer, all menus ===== */
+:root{--bg:#01040f;--panel:rgba(9,24,78,.58);--panel2:rgba(5,15,54,.82);--line:rgba(110,165,255,.20);--line2:rgba(130,185,255,.42);--txt:#f2f7ff;--mut:#aec6f2;--dim:#829ccb;--r:22px;--shadow:0 24px 60px -18px rgba(0,0,0,.72),0 4px 18px rgba(0,0,0,.35)}
+body{font-size:16px;line-height:1.55;text-rendering:optimizeLegibility}
+body::before{background:radial-gradient(1000px 560px at 85% -10%,rgba(37,99,235,.46),transparent 62%),radial-gradient(820px 520px at 4% 10%,rgba(124,58,237,.28),transparent 60%),radial-gradient(760px 540px at 52% 115%,rgba(34,211,238,.15),transparent 62%),linear-gradient(180deg,#020b34 0%,#01061f 44%,#01030c 100%)}
+header{padding:12px 24px;gap:18px;background:rgba(2,9,38,.84);box-shadow:0 16px 44px rgba(0,0,0,.46),inset 0 -1px 0 rgba(147,197,253,.10)}
+.brand{font-size:20px}.brand img{width:42px;height:42px;border-radius:13px}
+nav{max-width:860px;margin:0 auto;border-radius:18px;padding:5px}
+nav button,nav a{min-height:40px;padding:0 14px;font-size:14px}
+.statusbar{padding:10px 20px;background:linear-gradient(180deg,rgba(4,17,66,.72),rgba(2,9,40,.62));backdrop-filter:blur(10px)}
+main{max-width:1180px;padding:40px 22px 92px}
+.page>h1{font-size:clamp(38px,5.6vw,62px);margin:8px 0 18px}
+.page>h1::before{display:block;font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.24em;color:#8fd8ff;margin-bottom:14px}
+#bot>h1::before{content:"●  AGENT CONSOLE · BASE"}
+#agent>h1::before{content:"●  YOUR AGENT · VERIFIED ON X"}
+#market>h1::before{content:"●  LIVE MARKET · OPENLAUNCH"}
+#token>h1::before{content:"●  OFFICIAL TOKEN · COMING SOON"}
+#how>h1::before{content:"●  THE FLOW · PROMPT TO LAUNCH"}
+#guide>h1::before{content:"●  STEP-BY-STEP GUIDE"}
+#faq>h1::before{content:"●  QUESTIONS · ANSWERED"}
+.page>.sub{font-size:16.5px;line-height:1.72;max-width:920px}
+.hero{padding:54px 4px 38px;column-gap:56px}
+.hero h1{font-size:clamp(46px,6.8vw,78px)}
+.sub{font-size:18px}
+.robot{width:min(460px,88vw)}
+.robot::before{inset:-16px;border-radius:48px;background:linear-gradient(160deg,rgba(37,99,235,.24),rgba(124,58,237,.10));box-shadow:var(--shadow),0 0 90px rgba(37,99,235,.38)}
+.robot img{border-radius:36px}
+.console{border-radius:18px;padding:17px 20px;background:linear-gradient(180deg,rgba(3,12,48,.92),rgba(1,6,30,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),var(--shadow)}
+.grid{gap:18px;margin-top:24px}
+.card{position:relative;overflow:hidden;background:linear-gradient(165deg,rgba(17,46,132,.60),rgba(5,16,62,.80));border-radius:var(--r);padding:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--shadow)}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(147,197,253,.65),rgba(34,211,238,.35),transparent);pointer-events:none}
+.card:hover{transform:translateY(-3px)}
+.card h3{font-size:18px}
+.stat{font-size:42px;font-variant-numeric:tabular-nums}
+.btn{min-height:50px;border-radius:15px}
+.chip{min-height:48px;border-radius:14px}
+input,select,textarea{border-radius:15px}
+input{min-height:52px}
+label{margin:30px 0 10px}
+#bot>label,#xverify>label{display:flex;align-items:center;gap:10px}
+.chat{border-radius:26px;padding:56px 22px 22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--shadow)}
+.chat::before{padding:15px 22px;background:linear-gradient(180deg,rgba(12,36,116,.72),rgba(6,20,78,.55));border-radius:26px 26px 0 0}
+.msg{border-radius:19px 19px 19px 7px;padding:16px 19px}
+.msg.me{border-radius:19px 19px 7px 19px}
+.invite{border-radius:26px;padding:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),var(--shadow)}
+textarea{box-shadow:inset 0 2px 16px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.05)}
+.lock{border-radius:15px;padding:14px 18px}
+#fees{max-width:620px}
+input[type=file]{border-style:dashed;background:rgba(3,13,54,.62);padding:14px}
+#confirm:empty{display:none}
+#confirm{margin-top:18px}
+.agentcard{border-radius:22px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),var(--shadow),0 0 48px rgba(37,99,235,.18)}
+#market .card{padding:10px 14px 18px}
+#market table{font-variant-numeric:tabular-nums}
+#market th{position:sticky;top:0;background:rgba(5,18,70,.96);z-index:2;padding:16px 14px}
+#market td{padding:17px 14px}
+#market tbody tr:nth-child(even){background:rgba(37,99,235,.045)}
+#market tbody tr:hover{background:rgba(37,99,235,.12)}
+#token .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),var(--shadow),0 0 80px rgba(37,99,235,.20)}
+#how .grid{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+#how .card h3{color:#fff}
+#guide .card{padding:12px 30px}
+#guide .card p{position:relative;padding:17px 0 17px 20px;margin:0;border-left:2px solid rgba(96,150,255,.28);line-height:1.72;color:var(--mut)}
+#guide .card p::before{content:"";position:absolute;left:-6px;top:26px;width:10px;height:10px;border-radius:50%;background:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18),0 0 14px rgba(59,130,246,.8)}
+#guide .card p:last-child{border-left-color:transparent}
+#faq .grid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+details{border-radius:18px;padding:17px 20px;background:linear-gradient(165deg,rgba(13,38,116,.52),rgba(5,16,62,.66))}
+details[open]{border-color:var(--line2)}
+footer{padding:40px 22px 50px;line-height:1.8;background:linear-gradient(180deg,rgba(2,8,36,.35),rgba(1,4,18,.78))}
+@media(max-width:1080px){nav{order:3;flex-basis:100%;max-width:none;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}nav::-webkit-scrollbar{display:none}header{gap:12px}}
+@media(max-width:900px){main{padding-top:30px}.hero{padding-top:34px}.page>h1{text-align:left}}
+@media(max-width:560px){header{padding:10px 14px}.brand{font-size:18px}.brand img{width:38px;height:38px}#agentBtn{min-height:42px;padding:0 16px}main{padding:26px 14px 70px}.card{padding:21px}.invite{padding:21px}.chat{padding:52px 14px 14px}.hero-cta{grid-template-columns:1fr}.hero-cta .btn{min-height:52px;font-size:14.5px}.share-row{grid-template-columns:1fr}.statusbar{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none}.statusbar::-webkit-scrollbar{display:none}#guide .card{padding:6px 20px}#market .card{padding:6px 8px 14px}}
+@media(prefers-reduced-motion:reduce){.card,.btn,.chip{transition:none}.card:hover{transform:none}}
 </style><script>
 /* Agent persistence (multi-layer): the preview panel wipes localStorage on
    refresh, so the verified agent is also kept in the URL hash, sessionStorage,
@@ -234,7 +314,7 @@ window._olbLoadIDB=function(cb){try{var req=indexedDB.open('olb',1);req.onupgrad
 <div class="grid">
 <div class="card"><div class="stat">4,798</div><p>Base tokens launched on openlaunch.lol</p></div>
 <div class="card"><div class="stat">Base</div><p>The only chain OpenLaunch Bot launches on</p></div>
-<div class="card"><div class="card" style="padding:0;border:0;background:none"><div class="stat">0%</div><p>Platform fee on OpenLaunch</p></div></div>
+<div class="card"><div class="stat">0%</div><p>Platform fee on OpenLaunch</p></div>
 </div>
 <p style="color:#8fb4f5">Market numbers: openlaunch.lol, checked 25 Dec 2026.</p>
 </section>
