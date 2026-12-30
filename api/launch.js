@@ -102,7 +102,8 @@ export default async function handler(req, res) {
   const symbol = typeof b.symbol === 'string' ? b.symbol.trim().toUpperCase() : '';
   const tax = Number(b.tax ?? 1);
   const creator = typeof b.creatorWallet === 'string' ? b.creatorWallet.trim() : '';
-  if (!agent.verified || !/^OLB-[A-Za-z0-9-]{3,}$/.test(agent.id || '') || !agent.name)
+  const badTag = (v) => { const s = String(v || '').toUpperCase().replace(/^OLB-/, ''); return s === 'XXXXXX' || s === 'ABC123' || s === 'XYZ789' || /^(.)\1{5}$/.test(s); };
+  if (!agent.verified || !/^OLB-[A-Za-z0-9-]{3,}$/.test(agent.id || '') || !agent.name || badTag(agent.id) || (agent.code && badTag(agent.code)))
     return res.status(400).json({ message: 'Verify your agent with an X post first. Nothing was sent.' });
   if (!name || name.length > 40) return res.status(400).json({ message: 'Token name must be 1–40 characters.' });
   if (!/^[A-Z0-9]{2,10}$/.test(symbol)) return res.status(400).json({ message: 'Ticker must be 2–10 letters/digits.' });
