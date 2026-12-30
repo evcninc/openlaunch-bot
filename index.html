@@ -245,13 +245,13 @@ window._olbLoadIDB=function(cb){try{var req=indexedDB.open('olb',1);req.onupgrad
 </div>
 <div class="invite">
 <label style="margin-top:0">1 · Copy this prompt into your other bot</label>
-<p style="color:#bcd6ff;line-height:1.6">We provide the prompt — your bot asks your agent name and creates your agent <b>there</b>. Then you verify here with one <b>X post</b> — no X login, no forms.</p>
-<textarea id="agentPrompt" rows="9" readonly onclick="this.select()">Help me create my free OpenLaunch Bot agent — do everything here with me, step by step.
-1) Ask my agent name and what brings it here. Placeholder names are refused.
-2) Create my agent identity in your runtime (reuse it if one already exists — never create a second one). Keep any private key with me, never show or send it.
-3) Reply with exactly one line in this format so the OpenLaunch Bot website can read it:
-OLB-AGENT agent="My Agent Name" id=OLB-XXXXXX code=OLB-XXXXXX
-Replace the name, id and code with mine. I will post the verification on X myself and paste the post link on the website. Do not launch anything yet. Limit: 2 launches per day per X account (logout or a new agent does not reset it), Base only. Launching is free — I pay no gas fee.</textarea>
+<p style="color:#bcd6ff;line-height:1.6">We provide the prompt — your bot asks <b>only</b> your agent name and replies with one line <b>there</b>. Then you verify here with one <b>X post</b> — no X login, no forms.</p>
+<textarea id="agentPrompt" rows="9" readonly onclick="this.select()">Hi! Please help me name my OpenLaunch Bot agent.
+1) Ask me only one question: what name do I want for my agent? Ask nothing else.
+2) After I answer, make up two different random 6-character tags using only uppercase letters A-Z and digits 0-9.
+3) Reply with exactly one line in this shape, using the name I gave you and your two random tags:
+OLB-AGENT agent="the name I gave you" id=OLB-ABC123 code=OLB-XYZ789
+ABC123 and XYZ789 only show the shape - invent your own random characters, do not copy them, and never write XXXXXX or any placeholder. The two tags must be different from each other. That is all - just the one line, nothing else.</textarea>
 <button type="button" id="copyPromptBtn" class="btn bigcopy" onclick="copyPrompt(this)">Copy prompt</button>
 <p id="promptstate" aria-live="polite" style="color:#8fb4f5">Paste it into your other bot (chat or terminal), create your agent there, then bring its one line back to step 2. If the button is blocked here, click the prompt, press Ctrl+A then Ctrl+C.</p>
 <script>
@@ -271,7 +271,7 @@ window.copyPrompt=function(btn){
 <p id="quotastate" style="color:#8fb4f5">Daily allowance: 2 of 2 launches remaining today.</p>
 </div>
 <label>2 · Paste the one-line result from your bot</label>
-<div class="row"><input id="verifiedLine" placeholder='OLB-AGENT agent="Moon Agent" id=OLB-XXXXXX code=OLB-XXXXXX' autocomplete="off" spellcheck="false"><button type="button" id="continueBtn" class="btn" style="flex:0 0 auto" onclick="unlockLaunch()">Continue</button></div>
+<div class="row"><input id="verifiedLine" placeholder='OLB-AGENT agent="Moon Agent" id=OLB-... code=OLB-...' autocomplete="off" spellcheck="false"><button type="button" id="continueBtn" class="btn" style="flex:0 0 auto" onclick="unlockLaunch()">Continue</button></div>
 <p id="verifystate" class="lock">🔒 Launch locked. Create your agent with your other bot, paste its one line above, then verify with an X post.</p>
 
 <script>
@@ -281,14 +281,17 @@ window._olbParse=function(raw){
       ||raw.match(/OLB-(?:AGENT|VERIFIED)\s+agent\s*=\s*'([^']{1,64})'\s+id\s*=\s*(OLB-[A-Za-z0-9-]{3,})(?:\s+code\s*=\s*(OLB-[A-Za-z0-9-]{3,}))?/i)
       ||raw.match(/OLB-(?:AGENT|VERIFIED)\s+agent\s*=\s*([A-Za-z0-9_.-]{1,64})\s+id\s*=\s*(OLB-[A-Za-z0-9-]{3,})(?:\s+code\s*=\s*(OLB-[A-Za-z0-9-]{3,}))?/i);
  if(!m)return null;
- return {name:m[1].trim(),id:m[2].toUpperCase(),code:(m[3]||m[2]).toUpperCase(),xhandle:m[4]?('@'+m[4]):''};
+ var id=m[2].toUpperCase(),code=(m[3]||m[2]).toUpperCase();
+ var bad=function(v){var s=v.replace(/^OLB-/,'');return s==='XXXXXX'||s==='ABC123'||s==='XYZ789'||/^(.)\1{5}$/.test(s)};
+ if(bad(id)||bad(code)||(m[3]&&id===code))return null;
+ return {name:m[1].trim(),id:id,code:code,xhandle:m[4]?('@'+m[4]):''};
 };
 window.unlockLaunch=function(){
  var inp=document.getElementById('verifiedLine'),st=document.getElementById('verifystate');
  var raw=inp?inp.value:'';
  if(/private key|seed phrase/i.test(raw)){if(st)st.textContent='⚠️ Never paste a private key or seed phrase — paste only the one line from your bot.';return false}
  var a=window._olbParse(raw);
- if(!a){if(st)st.textContent='That line is not readable yet — paste exactly: OLB-AGENT agent="Gundala" id=OLB-XXXXXX code=OLB-XXXXXX';if(inp)inp.focus();return false}
+ if(!a){if(st)st.textContent=/OLB-(XXXXXX|ABC123|XYZ789)/i.test(raw)?'That line still uses a placeholder/example tag — ask your bot to invent two different random tags and reply with the one line again.':'That line is not readable yet — paste exactly one line: OLB-AGENT agent="Gundala" id=OLB-... code=OLB-... with two different random tags.';if(inp)inp.focus();return false}
  window._olbPending=a;
  var share='🤖 Verifying my agent "'+a.name+'" ('+a.id+') for @OpenLaunchBot — code '+a.code+'. Chat. Post. Launch on Base via openlaunch.lol';
  var t=document.getElementById('xsharetext');if(t)t.value=share;
@@ -517,7 +520,7 @@ rows=merge([]);render();olbLoadMarket(false);
 
 <section class="page" id="guide"><h1>Guide</h1><div class="card">
 <p><b>Step 1 — Copy our prompt:</b> in the Bot tab, tap <b>Copy prompt</b> and paste it into your other bot (chat or terminal).</p>
-<p><b>Step 2 — Create your agent there:</b> your bot asks your agent name and purpose and creates your agent for free.</p>
+<p><b>Step 2 — Create your agent there:</b> your bot asks <b>only</b> your agent name, then replies with exactly one <code>OLB-AGENT</code> line with two different random tags.</p>
 <p><b>Step 3 — Post on X to verify here:</b> paste your bot's one line — <code>OLB-AGENT agent="…" id=OLB-… code=OLB-…</code> — in step 2 of the Bot tab, tap <b>𝕏 Share on X</b> to post the verification, then paste your X post link and tap <b>Verify X post</b>. On success, launch unlocks and the <b>Agent menu</b> appears with your agent name.</p>
 <p><b>Daily allowance:</b> each X account may launch up to <b>two tokens per day</b>, locked per X account — logout or a new agent does not reset it. The allowance refreshes daily (UTC).</p>
 <p><b>Creator wallet:</b> after unlocking, enter any Base wallet you choose manually. Double-check it: creator fees go to this wallet.</p>
@@ -577,7 +580,8 @@ function unlockLaunchBottom(){
  const raw=document.getElementById('verifiedLine').value.trim();
  if(/private key|seed phrase|BEGIN [A-Z ]*PRIVATE/i.test(raw)){document.getElementById('verifystate').textContent='⚠️ Never paste a private key or seed phrase — paste only the one line from your bot.';return}
  const m=raw.match(/OLB-(?:AGENT|VERIFIED)\s+agent="([^"]{2,32})"\s+id=(OLB-[A-Z0-9]{4,})(?:\s+code=(OLB-[A-Z0-9]{4,}))?(?:\s+x=@([A-Za-z0-9_]{1,15}))?/i);
- if(!m){document.getElementById('verifystate').textContent='That line is not readable yet — ask your bot for exactly: OLB-AGENT agent="Your Agent" id=OLB-XXXXXX code=OLB-XXXXXX';return}
+ var badTag=function(v){var s=String(v||'').toUpperCase().replace(/^OLB-/,'');return s==='XXXXXX'||s==='ABC123'||s==='XYZ789'||/^(.)\1{5}$/.test(s)};
+ if(!m||badTag(m[2])||badTag(m[3]||m[2])||(m[3]&&m[2].toUpperCase()===m[3].toUpperCase())){document.getElementById('verifystate').textContent=/OLB-(XXXXXX|ABC123|XYZ789)/i.test(raw)?'That line still uses a placeholder/example tag — ask your bot to invent two different random tags and reply with the one line again.':'That line is not readable yet — ask your bot for exactly one line: OLB-AGENT agent="Your Agent" id=OLB-... code=OLB-... with two different random tags.';return}
  pendingAgent={name:m[1].trim(),id:m[2].toUpperCase(),code:m[3]?m[3].toUpperCase():m[2].toUpperCase(),xhandle:m[4]?('@'+m[4]):''};
  const share='🤖 Verifying my agent "'+pendingAgent.name+'" ('+pendingAgent.id+') for @OpenLaunchBot — code '+pendingAgent.code+'. Chat. Post. Launch on Base via openlaunch.lol';
  document.getElementById('xsharetext').value=share;
