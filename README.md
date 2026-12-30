@@ -4,9 +4,8 @@ Chat. Copy Prompt. Create Agent. Verify. Launch.
 
 OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yourself in your own chat or terminal. Paste the public receipt back, verify by sharing on X, and only after verification succeeds can you launch your token on Base via openlaunch.lol. No X login needed.
 
-- **Copy the agent prompt**: "A name to arrive with" + "What brings them here?", choose **Bring this chat** or **Terminal / agent runtime**, then **Copy agent prompt** and run it yourself. The agent is created free on your machine; its private key never leaves it (`~/.openlaunch-bot/`, mode 600).
-- Agent creation script the prompt runs: [`agent/create-agent.mjs`](agent/create-agent.mjs) — reuses an existing identity instead of creating a second one, prints only the public receipt + X share text.
-- **Import the receipt** (name, Agent ID, public key, verification code — never a private key), then **verify by sharing**: post the verification text on X and paste the post link back. **Launch stays locked until verification succeeds**; importing a receipt alone is not enough.
+- **Copy the agent prompt** into any other bot/chat/terminal. It asks **only** what name you want for your agent, then replies with exactly one line: `OLB-AGENT agent="..." id=OLB-...... code=OLB-......`, using two different random 6-character tags (uppercase A-Z + digits 0-9). Placeholder/example tags are refused.
+- **Paste the one line** back here, then **verify by sharing**: post the verification text on X and paste the post link back. **Launch stays locked until verification succeeds**; pasting the line alone is not enough.
 - **Limit locked per X account: 2 launches/day.** Counted server-side by verified X handle (and agent id), so logging out, creating a new agent, or switching browser with the same X account does not reset the allowance.
 - **Free launch, no gas fee for the user**: agent creation and launching are free; the relayer covers the Base gas.
 - Creator wallet (Base) is entered freely by the user as the fee recipient, after verification.
@@ -17,7 +16,7 @@ OpenLaunch Bot — name your agent, copy its invitation prompt, and create it yo
 - Built by [@nix_Bitcoin](https://x.com/nix_Bitcoin)
 - Token: **OpenLaunch Bot $OLB — Coming Soon**. No contract address has been released yet; beware of imitations.
 
-Preview: the agent is created on your own machine from the copied prompt; this preview stores its public receipt on this device and checks the post link format (the live backend will check the verification code inside the post). On-chain launch backend is not connected yet.
+Preview: paste the copied prompt into your other bot; it asks only your agent name and returns the one `OLB-AGENT` line. This preview stores the verified agent on this device and checks the post link format.
 
 ## Relayer backend (Base · OpenLaunch)
 
