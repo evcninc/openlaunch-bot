@@ -230,6 +230,16 @@ footer{padding:40px 22px 50px;line-height:1.8;background:linear-gradient(180deg,
 @media(max-width:900px){main{padding-top:30px}.hero{padding-top:34px}.page>h1{text-align:left}}
 @media(max-width:560px){header{padding:10px 14px}.brand{font-size:18px}.brand img{width:38px;height:38px}#agentBtn{min-height:42px;padding:0 16px}main{padding:26px 14px 70px}.card{padding:21px}.invite{padding:21px}.chat{padding:52px 14px 14px}.hero-cta{grid-template-columns:1fr}.hero-cta .btn{min-height:52px;font-size:14.5px}.share-row{grid-template-columns:1fr}.statusbar{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none}.statusbar::-webkit-scrollbar{display:none}#guide .card{padding:6px 20px}#market .card{padding:6px 8px 14px}}
 @media(prefers-reduced-motion:reduce){.card,.btn,.chip{transition:none}.card:hover{transform:none}}
+/* Verified-agent explanation: appears automatically on screen after X verification */
+.verified-next-note{margin:14px 0;padding:15px 18px;border:1px solid rgba(125,211,252,.38);border-radius:16px;background:linear-gradient(160deg,rgba(14,116,233,.16),rgba(6,24,70,.55));color:#d7e9ff;line-height:1.65}
+.verified-next-note b{color:#fff}
+#verifiedExplain{display:none;margin:26px 0 6px;padding:24px;border:1px solid rgba(74,222,128,.55);border-radius:22px;background:linear-gradient(160deg,rgba(22,101,52,.42),rgba(5,32,54,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 24px 60px -18px rgba(0,0,0,.72),0 0 52px rgba(34,197,94,.20);animation:olbVerifiedIn .45s ease both}
+@keyframes olbVerifiedIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+#verifiedExplain h3{margin:0 0 8px;font-size:22px;line-height:1.3;color:#fff}
+#verifiedExplain p{margin:0 0 12px;color:#d9fbe7;line-height:1.65}
+#verifiedExplain ol{margin:0 0 16px;padding-left:22px;color:#e7fff0;line-height:1.75}
+#verifiedExplain .btn{min-height:48px}
+@media(prefers-reduced-motion:reduce){#verifiedExplain{animation:none}}
 </style><script>
 /* Agent persistence (multi-layer): the preview panel wipes localStorage on
    refresh, so the verified agent is also kept in the URL hash, sessionStorage,
@@ -253,6 +263,26 @@ window._olbClearPersist=function(){
  try{var req=indexedDB.open('olb',1);req.onupgradeneeded=function(){req.result.createObjectStore('kv')};req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').delete('agent')}catch(e){}}}catch(e){}
 };
 
+/* Explanation panel: shown automatically on screen the moment an agent is
+   verified (and again after a refresh), so nobody has to guess what happened
+   or what to do next. */
+window._olbVerifiedExplain=function(agent,scroll){
+ var p=document.getElementById('verifiedExplain');if(!p)return;
+ if(!agent||!agent.verified){p.style.display='none';p.innerHTML='';return}
+ var esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
+ var name=esc(agent.name);
+ p.innerHTML='<h3>✅ You\'re verified, '+name+' — your agent is on screen</h3>'
+ +'<p><b>No refresh, no login again.</b> This panel appears automatically because your X post verified your agent. Your <b>🤖 '+name+'</b> Agent menu is now at the top of this page, and <b>launch is unlocked</b> for you.</p>'
+ +'<ol><li><b>Step 4</b> — paste your creator wallet (any Base wallet you choose).</li>'
+ +'<li><b>Step 5–6</b> — pick the trading fee, add a token logo if you want.</li>'
+ +'<li><b>Step 7</b> — type <b>Launch Your Token $TICKER</b>, tap <b>Send</b>, then <b>Confirm launch</b>.</li></ol>'
+ +'<p>Daily allowance: <b>2 launches per day</b> per X account. Your verified agent is saved on this device, so a refresh brings it right back here.</p>'
+ +'<button type="button" class="btn" onclick="var w=document.getElementById(\'creatorWallet\');if(w){w.scrollIntoView({behavior:\'smooth\',block:\'center\'});w.focus()}">Continue to creator wallet ↓</button>';
+ p.style.display='block';
+ if(scroll)setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'center'})},60);
+};
+window._olbHideVerifiedExplain=function(){var p=document.getElementById('verifiedExplain');if(p){p.style.display='none';p.innerHTML=''}};
+
 window.olbLogout=function(){
  if(window._olbLoggingOut)return false;window._olbLoggingOut=true;
  try{
@@ -261,7 +291,7 @@ window.olbLogout=function(){
   if(typeof window.resetAgent==='function'){try{window.resetAgent()}catch(e){}}
   var nav=document.getElementById('nav-agent');if(nav){nav.style.display='none';nav.textContent='🤖 Agent';nav.classList.remove('on')}
   var btn=document.getElementById('agentBtn');if(btn){btn.textContent='🤖 Get verified';btn.onclick=function(){if(window.go)go('bot');else location.hash='bot'}}
-  var card=document.getElementById('agentcard');if(card)card.innerHTML='';
+  var card=document.getElementById('agentcard');if(card)card.innerHTML='';if(window._olbHideVerifiedExplain)window._olbHideVerifiedExplain();
   var page=document.getElementById('agentpage');
   if(page)page.innerHTML='<div class="card"><h3>🔒 No verified agent yet</h3><p>Create your agent with the prompt in the Bot tab, post on X, and paste the post link there. Your Agent menu appears here with your agent name once verification succeeds.</p><p><button class="btn" onclick="if(window.go)go(\'bot\');else location.hash=\'bot\'">Go to Bot</button></p></div>';
   var w=document.getElementById('creatorWallet');if(w)w.disabled=true;
@@ -392,6 +422,7 @@ window.unlockLaunch=function(){
 </script>
 <div id="xverify" style="display:none"><label>3 · Post on X to verify, then paste the post link</label>
 <p style="color:#bcd6ff;line-height:1.6">Share this post on X, then paste the link to your post below. When verification succeeds, launch unlocks and your <b>Agent menu</b> appears with your agent name.</p>
+<div class="verified-next-note">👀 <b>What happens next?</b> Paste your X post link below and verification runs <b>automatically</b>. The moment it succeeds, your <b>verified agent appears right here on screen</b> with a green explanation panel and your next steps — <b>no refresh, no login again</b>, nothing else to install or connect.</div>
 <textarea id="xsharetext" rows="3" readonly onclick="this.select()"></textarea>
 <p class="share-row"><a class="btn" id="xsharebtn" href="https://x.com/intent/post" target="_blank" rel="noopener" onclick="return shareOnX(event)">𝕏 Share on X</a><button type="button" class="btn" onclick="copyShareText(this)">Copy post text</button></p>
 <p id="xsharestate" aria-live="polite" style="color:#8fb4f5">Tap 𝕏 Share on X — X opens with the post ready. If this preview blocks popups, the post text is copied instead so you can paste it on X yourself.</p>
@@ -477,7 +508,7 @@ window.verifyXPost=function(){
  var ws=document.getElementById('walletstate');if(ws)ws.textContent='✓ Unlocked — now freely enter any Base wallet you choose as creator / fee recipient.';
  if(vbtn)vbtn.textContent='Verified ✓';
  say('✓ <b>X verification succeeded</b> — launch unlocked for agent <b>'+esc(agent.name)+'</b>. Your <b>🤖 '+esc(agent.name)+'</b> Agent menu is up top. Next: enter your creator wallet in step 4 👇');
- if(w)setTimeout(function(){w.scrollIntoView({behavior:'smooth',block:'center'});w.focus()},400);
+ if(window._olbVerifiedExplain)window._olbVerifiedExplain(agent,true);
  return true;
 };
 (function(){
@@ -490,6 +521,7 @@ window.verifyXPost=function(){
  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();window.verifyXPost()}});
 })();
 </script>
+<div id="verifiedExplain" role="status" aria-live="polite"></div>
 <label>4 · Creator wallet (Base) — any wallet you choose</label>
 <input id="creatorWallet" placeholder="0x… paste creator / fee-recipient wallet" autocomplete="off" spellcheck="false" disabled>
 <p id="walletstate" style="color:#8fb4f5">Locked until X verification succeeds — then freely enter any Base wallet as creator.</p>
@@ -518,6 +550,7 @@ window.verifyXPost=function(){
   var vb=document.getElementById('verifyBtn');if(vb)vb.textContent='Verified ✓';
   var vs=document.getElementById('xverifystate');if(vs)vs.innerHTML='✓ <b>X verification succeeded</b> — launch unlocked for agent <b>'+esc(agent.name)+'</b> (restored after refresh).';
   var st=document.getElementById('verifystate');if(st)st.textContent='✓ X verification succeeded — launch unlocked. Your Agent menu is up top: 🤖 '+agent.name;
+  if(window._olbVerifiedExplain)window._olbVerifiedExplain(agent,false);
   var w=document.getElementById('creatorWallet');if(w)w.disabled=false;
   var ws=document.getElementById('walletstate');if(ws)ws.textContent='✓ Unlocked — now freely enter any Base wallet you choose as creator / fee recipient.';
   var page=document.getElementById('agentpage');
@@ -644,7 +677,7 @@ function randCode(n){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let out='';const 
 function saveAgent(){if(window._olbPersist)window._olbPersist(agent);window._olbAgentVerified=agent}
 function renderAgent(){
  const card=document.getElementById('agentcard'),btn=document.getElementById('agentBtn'),navA=document.getElementById('nav-agent'),page=document.getElementById('agentpage');
- if(!agent){card.innerHTML='';btn.textContent='🤖 Get verified';btn.onclick=function(){go('bot')};if(navA)navA.style.display='none';
+ if(!agent){card.innerHTML='';if(window._olbHideVerifiedExplain)window._olbHideVerifiedExplain();btn.textContent='🤖 Get verified';btn.onclick=function(){go('bot')};if(navA)navA.style.display='none';
   if(page)page.innerHTML='<div class="card"><h3>🔒 No verified agent yet</h3><p>Create your agent with the prompt in the Bot tab, post on X, and paste the post link there. Your Agent menu appears here with your agent name once verification succeeds.</p><p><button class="btn" onclick="go(\'bot\')">Go to Bot</button></p></div>';document.getElementById('creatorWallet').disabled=true;
   document.getElementById('walletstate').textContent='Locked until your bot\'s result is pasted above — then freely enter any Base wallet as creator.';
   document.getElementById('verifystate').textContent='🔒 Launch locked. Create your agent with your other bot, paste its one line above, then verify with an X post.';showQuota();return}
@@ -655,6 +688,7 @@ function renderAgent(){
  document.getElementById('creatorWallet').disabled=false;
  document.getElementById('walletstate').textContent='✓ Unlocked — now freely enter any Base wallet you choose as creator / fee recipient.';
  document.getElementById('verifystate').textContent='✓ X verification succeeded — launch unlocked. Your Agent menu is up top: 🤖 '+agent.name;
+ if(window._olbVerifiedExplain)window._olbVerifiedExplain(agent,false);
  showQuota()}
 function unlockLaunchBottom(){
  const raw=document.getElementById('verifiedLine').value.trim();
